@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto px-4 py-12">
+  <h1 class="text-3xl font-bold mb-8 text-center">QR Code Decoder</h1>
+
+  <div class="glass-panel p-8 rounded-xl border border-dark-border">
+    <form method="post" enctype="multipart/form-data" class="space-y-6">
+      {% csrf_token %}
+
+      <div
+        class="border-2 border-dashed border-slate-700 rounded-lg p-12 text-center hover:border-brand-500 transition-colors">
+        <input type="file" name="qr_image" accept="image/*" class="hidden" id="qr-input" onchange="this.form.submit()">
+        <label for="qr-input" class="cursor-pointer">
+          <div class="text-brand-500 mb-2">
+            <svg class="w-12 h-12 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path>
+            </svg>
+          </div>
+          <p class="text-lg font-bold text-white">Upload QR Image</p>
+          <p class="text-slate-400">Click to browse or drop file here</p>
+        </label>
+      </div>
+
+    </form>
+
+    {% if results %}
+    <div class="mt-8 space-y-4">
+      <h3 class="text-lg font-bold text-emerald-400">Decoded Results:</h3>
+      {% for res in results %}
+      <div class="bg-slate-800 p-4 rounded-lg break-all">
+        <p class="text-xs text-slate-500 uppercase mb-1">{{ res.type }}</p>
+        <p class="font-mono text-white">{{ res.data }}</p>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    {% if error %}
+    <div class="mt-8 p-4 bg-red-500/10 border border-red-500/50 rounded-lg text-red-400">
+      {{ error }}
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

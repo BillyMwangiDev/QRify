@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+
+{% block title %}Log In - QRify{% endblock %}
+
+{% block content %}
+<div class="max-w-md mx-auto px-4 py-20">
+    <div class="glass-panel p-8 rounded-xl border border-dark-border shadow-2xl">
+        <h2 class="text-2xl font-bold mb-6 text-center">Welcome Back</h2>
+
+        <form method="post" class="space-y-6">
+            {% csrf_token %}
+            {% if form.errors %}
+            <div class="bg-red-500/10 border border-red-500/50 text-red-500 p-3 rounded-lg text-sm">
+                Your username and password didn't match. Please try again.
+            </div>
+            {% endif %}
+
+            <div>
+                <label for="id_username" class="block text-sm font-medium text-slate-400 mb-2">Username</label>
+                <input type="text" name="username" autofocus autocapitalize="none" autocomplete="username"
+                    maxlength="150" required id="id_username"
+                    class="w-full bg-dark-bg border border-dark-border rounded-lg px-4 py-3 text-white placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-brand-500 transition-all">
+            </div>
+
+            <div>
+                <label for="id_password" class="block text-sm font-medium text-slate-400 mb-2">Password</label>
+                <input type="password" name="password" autocomplete="current-password" required id="id_password"
+                    class="w-full bg-dark-bg border border-dark-border rounded-lg px-4 py-3 text-white placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-brand-500 transition-all">
+            </div>
+
+            <button type="submit"
+                class="w-full btn-primary py-3 rounded-lg font-bold text-white shadow-lg shadow-brand-500/25">
+                Log In
+            </button>
+        </form>
+
+        <div class="mt-6 pt-6 border-t border-dark-border">
+            <p class="text-center text-sm text-slate-400">
+                Don't have an account?
+                <a href="{% url 'signup' %}" class="text-brand-500 hover:text-brand-400 font-medium">Create one now</a>
+            </p>
+        </div>
+
+        <div class="mt-4 text-center">
+            <a href="{% url 'home' %}" class="text-xs text-slate-500 hover:text-slate-400">← Back to Home</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

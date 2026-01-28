@@ -1,0 +1,170 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block extra_head %}
+<!-- HTML5-QRCode Library -->
+<script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+<style>
+  #reader {
+    width: 100%;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 2px solid #334155;
+  }
+
+  #reader video {
+    object-fit: cover;
+    border-radius: 12px;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto px-4 py-12">
+  <div class="text-center mb-8">
+    <h1 class="text-3xl font-bold mb-2">Ticket Scanner</h1>
+    <p class="text-slate-400">Point camera at the ticket QR code</p>
+  </div>
+
+  <div class="glass-panel p-4 md:p-8 rounded-2xl shadow-2xl relative">
+    <!-- Status Overlay -->
+    <div id="scan-status"
+      class="hidden absolute top-4 left-1/2 -translate-x-1/2 z-20 px-6 py-2 rounded-full font-bold shadow-lg transform transition-all duration-300">
+      <!-- Populated by JS -->
+    </div>
+
+    <div id="reader" class="bg-black aspect-square max-w-md mx-auto relative mb-6"></div>
+
+    <div class="text-center">
+      <button id="start-scan" class="btn-primary px-8 py-3 rounded-lg font-bold text-white shadow-lg">
+        Start Camera
+      </button>
+      <button id="stop-scan"
+        class="hidden bg-red-500 hover:bg-red-600 px-8 py-3 rounded-lg font-bold text-white shadow-lg transition-colors">
+        Stop Camera
+      </button>
+    </div>
+
+    <!-- Last Scan Info -->
+    <div id="last-scan" class="mt-8 text-center hidden">
+      <h3 class="text-sm uppercase tracking-wider text-slate-500 font-bold mb-1">Last Scanned</h3>
+      <p id="last-scan-data" class="text-lg font-mono text-white truncate px-4"></p>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const html5QrCode = new Html5Qrcode("reader");
+  const scanStatus = document.getElementById('scan-status');
+  const startBtn = document.getElementById('start-scan');
+  const stopBtn = document.getElementById('stop-scan');
+  const lastScanDiv = document.getElementById('last-scan');
+  const lastScanData = document.getElementById('last-scan-data');
+
+  let isScanning = false;
+  let isProcessing = false;
+
+  // Config
+  const config = { fps: 10, qrbox: { width: 250, height: 250 } };
+
+  // Audio feedback
+  const audioSuccess = new Audio('https://assets.mixkit.co/active_storage/sfx/2578/2578-preview.mp3'); // Example beep
+
+  function showStatus(type, message) {
+    scanStatus.className = `absolute top-4 left-1/2 -translate-x-1/2 z-20 px-6 py-2 rounded-full font-bold shadow-lg transform transition-all duration-300 animate-bounce`;
+    scanStatus.classList.remove('hidden');
+
+    if (type === 'success') {
+      scanStatus.classList.add('bg-emerald-500', 'text-white');
+      audioSuccess.play().catch(e => console.log('Audio error:', e));
+    } else if (type === 'error') {
+      scanStatus.classList.add('bg-red-500', 'text-white');
+    } else if (type === 'warn') {
+      scanStatus.classList.add('bg-yellow-500', 'text-black');
+    }
+
+    scanStatus.textContent = message;
+
+    setTimeout(() => {
+      scanStatus.classList.add('hidden');
+      scanStatus.classList.remove('bg-emerald-500', 'bg-red-500', 'bg-yellow-500', 'text-white', 'text-black', 'animate-bounce');
+    }, 3000);
+  }
+
+  const onScanSuccess = async (decodedText, decodedResult) => {
+    if (isProcessing) return;
+    isProcessing = true;
+
+    console.log(`Code matched = ${decodedText}`, decodedResult);
+
+    // Show scanning state
+    lastScanDiv.classList.remove('hidden');
+    lastScanData.textContent = "Verifying...";
+
+    try {
+      // Call API
+      const response = await fetch('/api/v1/scan/', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-CSRFToken': '{{ csrf_token }}' // Important for Django
+        },
+        body: JSON.stringify({ token: decodedText })
+      });
+
+      const data = await response.json();
+      lastScanData.textContent = decodedText.substring(0, 20) + "...";
+
+      if (response.ok) {
+        showStatus('success', 'VALID TICKET');
+      } else if (response.status === 409) {
+        showStatus('warn', 'ALREADY SCANNED');
+      } else {
+        showStatus('error', data.message || 'INVALID TICKET');
+      }
+
+    } catch (error) {
+      console.error('Error:', error);
+      showStatus('error', 'Network Error');
+    } finally {
+      // Debounce scanning to prevent rapid fire
+      setTimeout(() => {
+        isProcessing = false;
+      }, 2000);
+    }
+  };
+
+  const onScanFailure = (error) => {
+    // handle scan failure, usually better to ignore and keep scanning.
+    // console.warn(`Code scan error = ${error}`);
+  };
+
+  startBtn.addEventListener('click', () => {
+    html5QrCode.start(
+      { facingMode: "environment" },
+      config,
+      onScanSuccess,
+      onScanFailure
+    ).then(() => {
+      isScanning = true;
+      startBtn.classList.add('hidden');
+      stopBtn.classList.remove('hidden');
+    }).catch(err => {
+      console.error("Error starting scanner", err);
+      alert("Camera access failed. Ensure you are on HTTPS or Localhost.");
+    });
+  });
+
+  stopBtn.addEventListener('click', () => {
+    html5QrCode.stop().then(() => {
+      isScanning = false;
+      startBtn.classList.remove('hidden');
+      stopBtn.classList.add('hidden');
+    }).catch(err => {
+      console.error("Error stopping scanner", err);
+    });
+  });
+</script>
+{% endblock %}

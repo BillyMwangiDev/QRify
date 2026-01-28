@@ -1,0 +1,166 @@
+{% extends 'base.html' %}
+
+{% block title %}Create Account - QRify{% endblock %}
+
+{% block content %}
+<div class="min-h-screen flex items-center justify-center px-4 py-12">
+  <div class="max-w-6xl w-full grid md:grid-cols-2 gap-8 items-center">
+
+    <!-- Left Side - Marketing Content -->
+    <div class="hidden md:block">
+      <div class="space-y-6">
+        <div>
+          <h1 class="text-4xl font-bold mb-4">Join <span class="gradient-text">QRify</span></h1>
+          <p class="text-xl text-slate-300">Start organizing events and selling tickets in minutes</p>
+        </div>
+
+        <div class="space-y-4">
+          <div class="flex items-start gap-4">
+            <div class="w-10 h-10 rounded-lg bg-brand-500/10 flex items-center justify-center flex-shrink-0">
+              <svg class="w-5 h-5 text-brand-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+              </svg>
+            </div>
+            <div>
+              <h3 class="font-bold text-white mb-1">Unlimited Events</h3>
+              <p class="text-slate-400 text-sm">Create and manage as many events as you need</p>
+            </div>
+          </div>
+
+          <div class="flex items-start gap-4">
+            <div class="w-10 h-10 rounded-lg bg-brand-500/10 flex items-center justify-center flex-shrink-0">
+              <svg class="w-5 h-5 text-brand-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+              </svg>
+            </div>
+            <div>
+              <h3 class="font-bold text-white mb-1">Secure QR Tickets</h3>
+              <p class="text-slate-400 text-sm">Cryptographically signed to prevent fraud</p>
+            </div>
+          </div>
+
+          <div class="flex items-start gap-4">
+            <div class="w-10 h-10 rounded-lg bg-brand-500/10 flex items-center justify-center flex-shrink-0">
+              <svg class="w-5 h-5 text-brand-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+              </svg>
+            </div>
+            <div>
+              <h3 class="font-bold text-white mb-1">Real-time Analytics</h3>
+              <p class="text-slate-400 text-sm">Track sales and attendance instantly</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="pt-6 border-t border-dark-border">
+          <p class="text-sm text-slate-400">Trusted by event organizers worldwide</p>
+          <div class="flex items-center gap-2 mt-3">
+            <div class="flex -space-x-2">
+              <div class="w-8 h-8 rounded-full bg-gradient-to-br from-purple-500 to-pink-500 border-2 border-dark-bg">
+              </div>
+              <div class="w-8 h-8 rounded-full bg-gradient-to-br from-blue-500 to-cyan-500 border-2 border-dark-bg">
+              </div>
+              <div class="w-8 h-8 rounded-full bg-gradient-to-br from-green-500 to-emerald-500 border-2 border-dark-bg">
+              </div>
+            </div>
+            <span class="text-sm text-slate-400">+1,000 organizers</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Side - Signup Form -->
+    <div class="glass-panel p-8 rounded-2xl border border-dark-border shadow-2xl">
+      <div class="mb-6">
+        <h2 class="text-2xl font-bold mb-2">Create your account</h2>
+        <p class="text-slate-400">Get started with your free account</p>
+      </div>
+
+      <form method="post" class="space-y-5">
+        {% csrf_token %}
+
+        {% if form.errors %}
+        <div class="bg-red-500/10 border border-red-500/50 text-red-400 p-4 rounded-lg text-sm">
+          <p class="font-bold mb-1">Please correct the following errors:</p>
+          <ul class="list-disc list-inside space-y-1">
+            {% for field, errors in form.errors.items %}
+            {% for error in errors %}
+            <li>{{ field|title }}: {{ error }}</li>
+            {% endfor %}
+            {% endfor %}
+          </ul>
+        </div>
+        {% endif %}
+
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label for="id_first_name" class="block text-sm font-medium text-slate-300 mb-2">First Name</label>
+            <input type="text" name="first_name" id="id_first_name"
+              class="w-full bg-dark-bg border border-dark-border rounded-lg px-4 py-3 text-white placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-brand-500 transition-all"
+              placeholder="John" required>
+          </div>
+          <div>
+            <label for="id_last_name" class="block text-sm font-medium text-slate-300 mb-2">Last Name</label>
+            <input type="text" name="last_name" id="id_last_name"
+              class="w-full bg-dark-bg border border-dark-border rounded-lg px-4 py-3 text-white placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-brand-500 transition-all"
+              placeholder="Doe" required>
+          </div>
+        </div>
+
+        <div>
+          <label for="id_email" class="block text-sm font-medium text-slate-300 mb-2">Email Address</label>
+          <input type="email" name="email" id="id_email"
+            class="w-full bg-dark-bg border border-dark-border rounded-lg px-4 py-3 text-white placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-brand-500 transition-all"
+            placeholder="john@example.com" required>
+        </div>
+
+        <div>
+          <label for="id_username" class="block text-sm font-medium text-slate-300 mb-2">Username</label>
+          <input type="text" name="username" id="id_username" autocapitalize="none" autocomplete="username"
+            maxlength="150"
+            class="w-full bg-dark-bg border border-dark-border rounded-lg px-4 py-3 text-white placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-brand-500 transition-all"
+            placeholder="johndoe" required>
+          <p class="text-xs text-slate-500 mt-1">Letters, digits and @/./+/-/_ only</p>
+        </div>
+
+        <div>
+          <label for="id_password1" class="block text-sm font-medium text-slate-300 mb-2">Password</label>
+          <input type="password" name="password1" id="id_password1" autocomplete="new-password"
+            class="w-full bg-dark-bg border border-dark-border rounded-lg px-4 py-3 text-white placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-brand-500 transition-all"
+            placeholder="••••••••" required>
+          <p class="text-xs text-slate-500 mt-1">Minimum 8 characters</p>
+        </div>
+
+        <div>
+          <label for="id_password2" class="block text-sm font-medium text-slate-300 mb-2">Confirm Password</label>
+          <input type="password" name="password2" id="id_password2" autocomplete="new-password"
+            class="w-full bg-dark-bg border border-dark-border rounded-lg px-4 py-3 text-white placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-brand-500 transition-all"
+            placeholder="••••••••" required>
+        </div>
+
+        <div class="flex items-start gap-3">
+          <input type="checkbox" id="terms" name="terms" required
+            class="mt-1 w-4 h-4 rounded border-dark-border bg-dark-bg text-brand-500 focus:ring-2 focus:ring-brand-500">
+          <label for="terms" class="text-sm text-slate-400">
+            I agree to the <a href="#" class="text-brand-500 hover:text-brand-400">Terms of Service</a> and
+            <a href="#" class="text-brand-500 hover:text-brand-400">Privacy Policy</a>
+          </label>
+        </div>
+
+        <button type="submit"
+          class="w-full btn-primary py-3 rounded-lg font-bold text-white shadow-lg shadow-brand-500/25 hover:shadow-brand-500/40 transition-all">
+          Create Account
+        </button>
+      </form>
+
+      <div class="mt-6 text-center">
+        <p class="text-sm text-slate-400">
+          Already have an account?
+          <a href="{% url 'login' %}" class="text-brand-500 hover:text-brand-400 font-medium">Sign in</a>
+        </p>
+      </div>
+    </div>
+
+  </div>
+</div>
+{% endblock %}

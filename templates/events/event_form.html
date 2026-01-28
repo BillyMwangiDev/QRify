@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto px-4 py-12">
+  <div class="mb-8">
+    <h1 class="text-3xl font-bold">Create New Event</h1>
+    <p class="text-slate-400">Set up your event details.</p>
+  </div>
+
+  <div class="glass-panel p-8 rounded-xl border border-dark-border">
+    <form method="post" class="space-y-6">
+      {% csrf_token %}
+
+      {% for field in form %}
+      <div class="space-y-2">
+        <label for="{{ field.id_for_label }}" class="block text-sm font-medium text-slate-300">
+          {{ field.label }}
+        </label>
+        {{ field }}
+        {% if field.errors %}
+        <p class="text-red-500 text-sm">{{ field.errors.0 }}</p>
+        {% endif %}
+      </div>
+      {% endfor %}
+
+      <div class="pt-4 flex justify-end gap-4">
+        <a href="{% url 'dashboard' %}"
+          class="px-6 py-2 rounded-lg border border-slate-600 hover:bg-slate-800 transition-colors">Cancel</a>
+        <button type="submit"
+          class="btn-primary px-8 py-2 rounded-lg font-bold text-white shadow-lg shadow-brand-500/25">
+          Save Event
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

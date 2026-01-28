@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+  <div class="flex justify-between items-center mb-8">
+    <div>
+      <h1 class="text-3xl font-bold">Organizer Dashboard</h1>
+      <p class="text-slate-400">Manage your events and track performance.</p>
+    </div>
+    <a href="{% url 'events:create' %}"
+      class="btn-primary px-5 py-2.5 rounded-lg font-medium text-white shadow-lg shadow-brand-500/25">
+      + Create Event
+    </a>
+  </div>
+
+  <!-- Stats Overview -->
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
+    <div class="glass-panel p-6 rounded-xl border border-dark-border">
+      <h3 class="text-slate-400 text-sm font-medium mb-2">Total Tickets Sold</h3>
+      <p class="text-3xl font-bold">{{ total_tickets_sold }}</p>
+    </div>
+    <div class="glass-panel p-6 rounded-xl border border-dark-border">
+      <h3 class="text-slate-400 text-sm font-medium mb-2">Active Events</h3>
+      <p class="text-3xl font-bold text-brand-500">{{ active_events_count }}</p>
+    </div>
+    <div class="glass-panel p-6 rounded-xl border border-dark-border">
+      <h3 class="text-slate-400 text-sm font-medium mb-2">Revenue (YTD)</h3>
+      <p class="text-3xl font-bold text-emerald-400">${{ revenue|floatformat:2 }}</p>
+    </div>
+  </div>
+
+  <!-- Events List -->
+  <h2 class="text-xl font-bold mb-6">Upcoming Events</h2>
+  <div class="space-y-4">
+    {% for event in events %}
+    <div
+      class="glass-panel p-6 rounded-xl border border-dark-border hover:border-brand-500/30 transition-colors flex flex-col md:flex-row md:items-center justify-between gap-6">
+      <div class="flex items-center gap-6">
+        <div
+          class="w-16 h-16 bg-slate-800 rounded-lg flex items-center justify-center text-slate-500 font-bold overflow-hidden">
+          {% if event.organizer.logo %}
+          <img src="{{ event.organizer.logo.url }}" class="w-full h-full object-cover">
+          {% else %}
+          {{ event.title|slice:":2" }}
+          {% endif %}
+        </div>
+        <div>
+          <h3 class="text-lg font-bold">{{ event.title }}</h3>
+          <p class="text-slate-400 text-sm">{{ event.start_datetime|date:"M d, Y • h:i A" }} • {{ event.location }}</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-8">
+        <div class="text-right">
+          <p class="text-sm text-slate-400">Sold</p>
+          <p class="font-bold">{{ event.sold_count }} / {{ event.capacity }}</p>
+        </div>
+        <div class="flex gap-2">
+          <a href="{% url 'events:detail' event.id %}"
+            class="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-sm font-medium transition-colors">Manage</a>
+          <a href="{% url 'scanner' %}?event_id={{ event.id }}"
+            class="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium transition-colors">Scan</a>
+        </div>
+      </div>
+    </div>
+    {% empty %}
+    <div class="text-center py-12 text-slate-500">
+      <p>No events found. Create your first event!</p>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

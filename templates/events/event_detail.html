@@ -1,0 +1,100 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+  <!-- Header -->
+  <div class="flex justify-between items-start mb-8">
+    <div>
+      <a href="{% url 'dashboard' %}" class="text-slate-400 hover:text-white mb-2 inline-block">&larr; Back to
+        Dashboard</a>
+      <h1 class="text-3xl font-bold">{{ event.title }}</h1>
+      <p class="text-slate-400">{{ event.start_datetime|date:"M d, Y • h:i A" }} • {{ event.location }}</p>
+    </div>
+    <div class="flex gap-3">
+      <span
+        class="px-3 py-1 rounded-full text-xs font-bold {% if event.is_published %}bg-emerald-500/10 text-emerald-500{% else %}bg-amber-500/10 text-amber-500{% endif %}">
+        {{ event.is_published|yesno:"PUBLISHED,DRAFT" }}
+      </span>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+    <!-- Main Content -->
+    <div class="lg:col-span-2 space-y-6">
+
+      <!-- Statistics Stub -->
+      <div class="grid grid-cols-3 gap-4">
+        <div class="glass-panel p-4 rounded-xl border border-dark-border">
+          <p class="text-slate-400 text-xs uppercase font-bold">Sold</p>
+          <p class="text-2xl font-bold">{{ event.tickets.count }} / {{ event.capacity }}</p>
+        </div>
+        <div class="glass-panel p-4 rounded-xl border border-dark-border">
+          <p class="text-slate-400 text-xs uppercase font-bold">Checked In</p>
+          <p class="text-2xl font-bold text-brand-500">0</p>
+        </div>
+        <div class="glass-panel p-4 rounded-xl border border-dark-border">
+          <p class="text-slate-400 text-xs uppercase font-bold">Revoked</p>
+          <p class="text-2xl font-bold text-red-500">0</p>
+        </div>
+      </div>
+
+      <!-- Ticket Tiers List -->
+      <div class="glass-panel p-6 rounded-xl border border-dark-border">
+        <h3 class="text-lg font-bold mb-4">Ticket Tiers</h3>
+        <div class="space-y-3">
+          {% for tier in event.tiers.all %}
+          <div class="flex justify-between items-center p-3 bg-slate-800/50 rounded-lg">
+            <div>
+              <p class="font-bold">{{ tier.name }}</p>
+              <p class="text-sm text-slate-400">${{ tier.price }} • {{ tier.allocation }} allocated</p>
+            </div>
+            <div class="text-right">
+              <p class="text-sm font-bold">{{ tier.tickets.count }} sold</p>
+            </div>
+          </div>
+          {% empty %}
+          <p class="text-slate-500 text-center py-4">No tiers defined.</p>
+          {% endfor %}
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Sidebar / Actions -->
+    <div class="space-y-6">
+      <!-- Bullet Ticket Upload -->
+      <div class="glass-panel p-6 rounded-xl border border-dark-border">
+        <h3 class="text-lg font-bold mb-4">Bulk Issue Tickets</h3>
+        <p class="text-sm text-slate-400 mb-4">Upload a CSV file (email, name, tier_name) to batch generate and email
+          tickets.</p>
+
+        <form method="post" enctype="multipart/form-data" action="{% url 'events:bulk_upload' event.id %}">
+          {% csrf_token %}
+          <input type="file" name="csv_file" accept=".csv" class="block w-full text-sm text-slate-400
+                        file:mr-4 file:py-2 file:px-4
+                        file:rounded-full file:border-0
+                        file:text-sm file:font-semibold
+                        file:bg-brand-500/10 file:text-brand-500
+                        hover:file:bg-brand-500/20 mb-4
+                    " />
+          <button type="submit" class="w-full btn-primary py-2 rounded-lg font-bold text-white shadow-lg">
+            Upload & Generate
+          </button>
+        </form>
+      </div>
+
+      <!-- M-Pesa Test (Phase 2) -->
+      <div class="glass-panel p-6 rounded-xl border border-dark-border">
+        <h3 class="text-lg font-bold mb-4">M-Pesa Payment Test</h3>
+        <form method="post" action="{% url 'events:mpesa_pay' event.id %}">
+          {% csrf_token %}
+          <button type="submit"
+            class="w-full py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold transition-colors">
+            Initial STK Push
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
