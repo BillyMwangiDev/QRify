@@ -488,32 +488,6 @@ QRify/
 
 ---
 
-## Configuration
-
-### Environment Variables
-
-Create a `.env` file in the project root:
-
-```env
-# Django Settings
-DEBUG=True
-SECRET_KEY=your-secret-key-here
-ALLOWED_HOSTS=localhost,127.0.0.1
-
-# Database (SQLite for dev)
-DB_ENGINE=django.db.backends.sqlite3
-DB_NAME=db.sqlite3
-
-# Redis & Celery
-REDIS_URL=redis://localhost:6379/1
-CELERY_BROKER_URL=redis://localhost:6379/0
-
-# Email (for ticket delivery)
-EMAIL_BACKEND=django.core.mail.backends.console.EmailBackend
-```
-
----
-
 ## API Documentation
 
 Interactive API documentation is available at:
@@ -584,7 +558,7 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 - **Documentation**: [Wiki](https://github.com/BillyMwangiDev/QRify/wiki)
 - **Issues**: [GitHub Issues](https://github.com/BillyMwangiDev/QRify/issues)
-- **Email**: support@qrify.example.com
+- **Email**: billymwangi200@gmail.com
 
 ---
 
