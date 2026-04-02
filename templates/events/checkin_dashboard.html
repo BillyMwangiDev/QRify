@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+
+{% block title %}Live Check-In — {{ event.title }} - QRify{% endblock %}
+
+{% block content %}
+<div class="max-w-5xl mx-auto px-4 py-8">
+
+  <!-- Header -->
+  <div class="flex justify-between items-start mb-8 flex-wrap gap-4">
+    <div>
+      <a href="{% url 'events:detail' event.id %}" class="text-slate-400 hover:text-white mb-2 inline-block">&larr; Back to Event</a>
+      <h1 class="text-3xl font-bold">Live Check-In Dashboard</h1>
+      <p class="text-slate-400">{{ event.title }} &bull; {{ event.start_datetime|date:"M d, Y" }}</p>
+    </div>
+    <div class="flex items-center gap-2 text-sm text-emerald-400">
+      <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse inline-block"></span>
+      Updating every 3 seconds
+    </div>
+  </div>
+
+  <!-- HTMX polled stats partial -->
+  <div id="checkin-stats"
+    hx-get="{% url 'events:checkin_stats' event.id %}"
+    hx-trigger="load, every 3s"
+    hx-target="#checkin-stats"
+    hx-swap="outerHTML">
+    <div class="text-center py-12 text-slate-400">Loading stats...</div>
+  </div>
+
+</div>
+{% endblock %}

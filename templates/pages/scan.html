@@ -69,8 +69,9 @@
   // Config
   const config = { fps: 10, qrbox: { width: 250, height: 250 } };
 
-  // Audio feedback
-  const audioSuccess = new Audio('https://assets.mixkit.co/active_storage/sfx/2578/2578-preview.mp3'); // Example beep
+  // Audio feedback (local static files)
+  const audioSuccess = new Audio("{% static 'audio/beep-success.mp3' %}");
+  const audioError = new Audio("{% static 'audio/beep-error.mp3' %}");
 
   function showStatus(type, message) {
     scanStatus.className = `absolute top-4 left-1/2 -translate-x-1/2 z-20 px-6 py-2 rounded-full font-bold shadow-lg transform transition-all duration-300 animate-bounce`;
@@ -81,6 +82,7 @@
       audioSuccess.play().catch(e => console.log('Audio error:', e));
     } else if (type === 'error') {
       scanStatus.classList.add('bg-red-500', 'text-white');
+      audioError.play().catch(e => console.log('Audio error:', e));
     } else if (type === 'warn') {
       scanStatus.classList.add('bg-yellow-500', 'text-black');
     }
@@ -93,25 +95,32 @@
     }, 3000);
   }
 
+  // Read optional event_id and gate_id from URL query string
+  const urlParams = new URLSearchParams(window.location.search);
+  const eventId = urlParams.get('event_id');
+  const gateId = urlParams.get('gate_id') || '';
+
   const onScanSuccess = async (decodedText, decodedResult) => {
     if (isProcessing) return;
     isProcessing = true;
-
-    console.log(`Code matched = ${decodedText}`, decodedResult);
 
     // Show scanning state
     lastScanDiv.classList.remove('hidden');
     lastScanData.textContent = "Verifying...";
 
+    const payload = { token: decodedText };
+    if (eventId) payload.event_id = eventId;
+    if (gateId) payload.gate_id = gateId;
+
     try {
-      // Call API
+      // Call API — scoped to the event if event_id is present
       const response = await fetch('/api/v1/scan/', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'X-CSRFToken': '{{ csrf_token }}' // Important for Django
+          'X-CSRFToken': '{{ csrf_token }}'
         },
-        body: JSON.stringify({ token: decodedText })
+        body: JSON.stringify(payload)
       });
 
       const data = await response.json();

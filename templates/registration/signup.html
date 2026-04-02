@@ -56,12 +56,9 @@
           <p class="text-sm text-slate-400">Trusted by event organizers worldwide</p>
           <div class="flex items-center gap-2 mt-3">
             <div class="flex -space-x-2">
-              <div class="w-8 h-8 rounded-full bg-gradient-to-br from-purple-500 to-pink-500 border-2 border-dark-bg">
-              </div>
-              <div class="w-8 h-8 rounded-full bg-gradient-to-br from-blue-500 to-cyan-500 border-2 border-dark-bg">
-              </div>
-              <div class="w-8 h-8 rounded-full bg-gradient-to-br from-green-500 to-emerald-500 border-2 border-dark-bg">
-              </div>
+              <div class="w-8 h-8 rounded-full bg-gradient-to-br from-purple-500 to-pink-500 border-2 border-dark-bg"></div>
+              <div class="w-8 h-8 rounded-full bg-gradient-to-br from-blue-500 to-cyan-500 border-2 border-dark-bg"></div>
+              <div class="w-8 h-8 rounded-full bg-gradient-to-br from-green-500 to-emerald-500 border-2 border-dark-bg"></div>
             </div>
             <span class="text-sm text-slate-400">+1,000 organizers</span>
           </div>
@@ -79,14 +76,12 @@
       <form method="post" class="space-y-5">
         {% csrf_token %}
 
-        {% if form.errors %}
+        {% if form_errors %}
         <div class="bg-red-500/10 border border-red-500/50 text-red-400 p-4 rounded-lg text-sm">
           <p class="font-bold mb-1">Please correct the following errors:</p>
           <ul class="list-disc list-inside space-y-1">
-            {% for field, errors in form.errors.items %}
-            {% for error in errors %}
+            {% for field, error in form_errors.items %}
             <li>{{ field|title }}: {{ error }}</li>
-            {% endfor %}
             {% endfor %}
           </ul>
         </div>
@@ -96,12 +91,14 @@
           <div>
             <label for="id_first_name" class="block text-sm font-medium text-slate-300 mb-2">First Name</label>
             <input type="text" name="first_name" id="id_first_name"
+              value="{{ form_data.first_name|default:'' }}"
               class="w-full bg-dark-bg border border-dark-border rounded-lg px-4 py-3 text-white placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-brand-500 transition-all"
               placeholder="John" required>
           </div>
           <div>
             <label for="id_last_name" class="block text-sm font-medium text-slate-300 mb-2">Last Name</label>
             <input type="text" name="last_name" id="id_last_name"
+              value="{{ form_data.last_name|default:'' }}"
               class="w-full bg-dark-bg border border-dark-border rounded-lg px-4 py-3 text-white placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-brand-500 transition-all"
               placeholder="Doe" required>
           </div>
@@ -110,25 +107,38 @@
         <div>
           <label for="id_email" class="block text-sm font-medium text-slate-300 mb-2">Email Address</label>
           <input type="email" name="email" id="id_email"
-            class="w-full bg-dark-bg border border-dark-border rounded-lg px-4 py-3 text-white placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-brand-500 transition-all"
+            value="{{ form_data.email|default:'' }}"
+            class="w-full bg-dark-bg border {% if form_errors.email %}border-red-500{% else %}border-dark-border{% endif %} rounded-lg px-4 py-3 text-white placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-brand-500 transition-all"
             placeholder="john@example.com" required>
+          {% if form_errors.email %}
+          <p class="text-red-400 text-xs mt-1">{{ form_errors.email }}</p>
+          {% endif %}
         </div>
 
         <div>
           <label for="id_username" class="block text-sm font-medium text-slate-300 mb-2">Username</label>
           <input type="text" name="username" id="id_username" autocapitalize="none" autocomplete="username"
             maxlength="150"
-            class="w-full bg-dark-bg border border-dark-border rounded-lg px-4 py-3 text-white placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-brand-500 transition-all"
+            value="{{ form_data.username|default:'' }}"
+            class="w-full bg-dark-bg border {% if form_errors.username %}border-red-500{% else %}border-dark-border{% endif %} rounded-lg px-4 py-3 text-white placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-brand-500 transition-all"
             placeholder="johndoe" required>
+          {% if form_errors.username %}
+          <p class="text-red-400 text-xs mt-1">{{ form_errors.username }}</p>
+          {% else %}
           <p class="text-xs text-slate-500 mt-1">Letters, digits and @/./+/-/_ only</p>
+          {% endif %}
         </div>
 
         <div>
           <label for="id_password1" class="block text-sm font-medium text-slate-300 mb-2">Password</label>
           <input type="password" name="password1" id="id_password1" autocomplete="new-password"
-            class="w-full bg-dark-bg border border-dark-border rounded-lg px-4 py-3 text-white placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-brand-500 transition-all"
+            class="w-full bg-dark-bg border {% if form_errors.password %}border-red-500{% else %}border-dark-border{% endif %} rounded-lg px-4 py-3 text-white placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-brand-500 transition-all"
             placeholder="••••••••" required>
+          {% if form_errors.password %}
+          <p class="text-red-400 text-xs mt-1">{{ form_errors.password }}</p>
+          {% else %}
           <p class="text-xs text-slate-500 mt-1">Minimum 8 characters</p>
+          {% endif %}
         </div>
 
         <div>

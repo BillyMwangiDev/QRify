@@ -1,0 +1,91 @@
+{% extends 'base.html' %}
+
+{% block title %}Events - QRify{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+  <div class="text-center mb-12">
+    <h1 class="text-4xl font-bold mb-4">Upcoming <span class="gradient-text">Events</span></h1>
+    <p class="text-slate-400">Browse and purchase tickets for upcoming events</p>
+  </div>
+
+  {% if events %}
+  <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+    {% for event in events %}
+    <div class="glass-panel p-6 rounded-xl border border-dark-border hover:border-brand-500/30 transition-all group flex flex-col">
+      <!-- Event Header -->
+      <div class="flex items-start justify-between mb-4">
+        <div class="w-12 h-12 rounded-lg flex items-center justify-center flex-shrink-0 overflow-hidden bg-brand-500/10">
+          {% if event.organizer.logo %}
+          <img src="{{ event.organizer.logo.url }}" alt="{{ event.organizer.name }}" class="w-full h-full object-cover">
+          {% else %}
+          <svg class="w-6 h-6 text-brand-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+          </svg>
+          {% endif %}
+        </div>
+      </div>
+
+      <h3 class="text-xl font-bold mb-2">{{ event.title }}</h3>
+      {% if event.description %}
+      <p class="text-slate-400 text-sm mb-3 line-clamp-2">{{ event.description }}</p>
+      {% endif %}
+
+      <div class="space-y-1 mb-4 text-sm text-slate-400">
+        <p>
+          <svg class="w-4 h-4 inline mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+          </svg>
+          {{ event.start_datetime|date:"M d, Y • h:i A" }}
+        </p>
+        <p>
+          <svg class="w-4 h-4 inline mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path>
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path>
+          </svg>
+          {{ event.location }}
+        </p>
+      </div>
+
+      <!-- Tiers -->
+      {% if event.tiers.all %}
+      <div class="mb-4 space-y-1">
+        {% for tier in event.tiers.all %}
+        <div class="flex justify-between text-sm">
+          <span class="text-slate-300">{{ tier.name }}</span>
+          {% if tier.tickets.count >= tier.allocation %}
+            <span class="font-bold text-red-400">SOLD OUT</span>
+          {% else %}
+            <span class="font-bold text-white">KES {{ tier.price }}</span>
+          {% endif %}
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+
+      <div class="mt-auto">
+        <a href="{% url 'events:buy' event.id %}"
+          class="block w-full text-center btn-primary px-6 py-3 rounded-lg font-bold text-white shadow-lg">
+          Buy Ticket
+        </a>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="text-center py-24">
+    <div class="w-20 h-20 bg-slate-800 rounded-full flex items-center justify-center mx-auto mb-6">
+      <svg class="w-10 h-10 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+          d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+      </svg>
+    </div>
+    <h3 class="text-xl font-bold mb-2 text-slate-300">No Events Yet</h3>
+    <p class="text-slate-500">Check back soon for upcoming events.</p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

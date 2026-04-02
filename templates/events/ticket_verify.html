@@ -1,0 +1,182 @@
+{% extends 'base.html' %}
+
+{% block title %}Ticket - {{ ticket.event.title|default:"Verify" }} - QRify{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto px-4 py-12">
+
+  {% if tampered %}
+  <!-- Tampered / Invalid Token -->
+  <div class="glass-panel p-10 rounded-2xl border border-red-500/40 text-center">
+    <div class="w-20 h-20 bg-red-500/10 rounded-full flex items-center justify-center mx-auto mb-6">
+      <svg class="w-10 h-10 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+          d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+      </svg>
+    </div>
+    <h1 class="text-3xl font-bold text-red-400 mb-3">Invalid Ticket</h1>
+    <p class="text-slate-400 text-lg">This ticket has been tampered with or is not genuine.</p>
+    <p class="text-slate-500 text-sm mt-4">The cryptographic signature did not match. This ticket cannot be verified.</p>
+  </div>
+
+  {% elif ticket.status == 'REVOKED' %}
+  <!-- Revoked Ticket -->
+  <div class="glass-panel p-10 rounded-2xl border border-red-500/40 text-center">
+    <div class="w-20 h-20 bg-red-500/10 rounded-full flex items-center justify-center mx-auto mb-6">
+      <svg class="w-10 h-10 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636"></path>
+      </svg>
+    </div>
+    <h1 class="text-3xl font-bold text-red-400 mb-3">Ticket Revoked</h1>
+    <p class="text-slate-400">This ticket has been revoked and is no longer valid for entry.</p>
+  </div>
+
+  {% elif ticket.status == 'PENDING' %}
+  <!-- Payment Pending -->
+  <div class="mb-6 p-4 rounded-xl bg-amber-500/10 border border-amber-500/30 text-center">
+    <p class="text-amber-400 font-bold text-xl">&#9203; Payment Processing</p>
+    <p class="text-amber-600 text-sm mt-1">Your ticket will activate once payment is confirmed</p>
+  </div>
+
+  <div class="glass-panel p-8 rounded-2xl border border-dark-border">
+    <!-- Org Header -->
+    {% with org=ticket.event.organizer %}
+    <div class="flex items-center gap-3 mb-6 pb-6 border-b border-dark-border">
+      {% if org.logo %}
+      <img src="{{ org.logo.url }}" alt="{{ org.name }}" class="w-10 h-10 rounded-lg object-cover">
+      {% else %}
+      <div class="w-10 h-10 rounded-lg bg-brand-500/20 flex items-center justify-center">
+        <svg class="w-5 h-5 text-brand-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path>
+        </svg>
+      </div>
+      {% endif %}
+      <p class="text-slate-400 text-sm">Organized by <span class="text-white font-medium">{{ org.name }}</span></p>
+    </div>
+    {% endwith %}
+
+    <!-- Event Info -->
+    <h1 class="text-2xl font-bold mb-1">{{ ticket.event.title }}</h1>
+    <p class="text-slate-400 mb-1">{{ ticket.event.start_datetime|date:"l, F d, Y • h:i A" }}</p>
+    <p class="text-slate-400 mb-6">{{ ticket.event.location }}</p>
+
+    <!-- Attendee Info -->
+    <div class="grid grid-cols-2 gap-4 mb-6">
+      <div class="p-4 rounded-xl bg-slate-800/50 border border-dark-border">
+        <p class="text-xs text-slate-500 uppercase font-bold mb-1">Attendee</p>
+        <p class="font-medium">{{ ticket.attendee_name|default:"—" }}</p>
+      </div>
+      <div class="p-4 rounded-xl bg-slate-800/50 border border-dark-border">
+        <p class="text-xs text-slate-500 uppercase font-bold mb-1">Tier</p>
+        <p class="font-medium">{{ ticket.tier.name }}</p>
+      </div>
+    </div>
+
+    <!-- Pending Message -->
+    <div class="p-5 rounded-xl bg-amber-500/5 border border-amber-500/20 text-center">
+      <svg class="w-8 h-8 text-amber-400 mx-auto mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 18h.01M8 21h8a2 2 0 002-2v-1a5 5 0 00-10 0v1a2 2 0 002 2zM12 10a4 4 0 100-8 4 4 0 000 8z"></path>
+      </svg>
+      <p class="text-amber-300 font-semibold mb-1">Check your phone</p>
+      <p class="text-slate-400 text-sm">We sent an M-Pesa prompt to <strong class="text-white">{{ ticket.attendee_phone }}</strong>. Enter your PIN to complete the payment.</p>
+      <p class="text-slate-500 text-xs mt-3">Once confirmed, your QR code ticket will be emailed to you. Reload this page to see your activated ticket.</p>
+      <button onclick="window.location.reload()" class="mt-4 px-4 py-2 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 text-sm font-medium transition-colors">
+        Refresh Status
+      </button>
+    </div>
+  </div>
+
+  {% else %}
+  <!-- Valid Ticket (ACTIVE or CHECKED_IN) -->
+  <!-- Authenticity Banner -->
+  <div class="mb-6 p-4 rounded-xl {% if ticket.status == 'CHECKED_IN' %}bg-amber-500/10 border border-amber-500/30{% else %}bg-emerald-500/10 border border-emerald-500/30{% endif %} text-center">
+    {% if ticket.status == 'CHECKED_IN' %}
+    <p class="text-amber-400 font-bold text-lg">&#10003; AUTHENTIC TICKET — Already Checked In</p>
+    {% else %}
+    <p class="text-emerald-400 font-bold text-xl">&#10003; AUTHENTIC TICKET</p>
+    <p class="text-emerald-600 text-sm mt-1">Cryptographic signature verified</p>
+    {% endif %}
+  </div>
+
+  <div class="glass-panel p-8 rounded-2xl border border-dark-border">
+    <!-- Org Header -->
+    {% with org=ticket.event.organizer %}
+    <div class="flex items-center gap-3 mb-6 pb-6 border-b border-dark-border">
+      {% if org.logo %}
+      <img src="{{ org.logo.url }}" alt="{{ org.name }}" class="w-10 h-10 rounded-lg object-cover">
+      {% else %}
+      <div class="w-10 h-10 rounded-lg bg-brand-500/20 flex items-center justify-center" style="background-color: {{ org.primary_color }}22">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="color: {{ org.primary_color }}">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path>
+        </svg>
+      </div>
+      {% endif %}
+      <p class="text-slate-400 text-sm">Organized by <span class="text-white font-medium">{{ org.name }}</span></p>
+    </div>
+    {% endwith %}
+
+    <!-- Event Info -->
+    <h1 class="text-2xl font-bold mb-1">{{ ticket.event.title }}</h1>
+    <p class="text-slate-400 mb-1">{{ ticket.event.start_datetime|date:"l, F d, Y • h:i A" }}</p>
+    <p class="text-slate-400 mb-6">{{ ticket.event.location }}</p>
+
+    <!-- Attendee Info -->
+    <div class="grid grid-cols-2 gap-4 mb-6">
+      <div class="p-4 rounded-xl bg-slate-800/50 border border-dark-border">
+        <p class="text-xs text-slate-500 uppercase font-bold mb-1">Attendee</p>
+        <p class="font-medium">{{ ticket.attendee_name|default:"—" }}</p>
+      </div>
+      <div class="p-4 rounded-xl bg-slate-800/50 border border-dark-border">
+        <p class="text-xs text-slate-500 uppercase font-bold mb-1">Email</p>
+        <p class="font-medium text-sm">{{ masked_email }}</p>
+      </div>
+      <div class="p-4 rounded-xl bg-slate-800/50 border border-dark-border">
+        <p class="text-xs text-slate-500 uppercase font-bold mb-1">Tier</p>
+        <p class="font-medium">{{ ticket.tier.name }}</p>
+      </div>
+      <div class="p-4 rounded-xl bg-slate-800/50 border border-dark-border">
+        <p class="text-xs text-slate-500 uppercase font-bold mb-1">Status</p>
+        <span class="inline-block px-2 py-0.5 rounded-full text-xs font-bold
+          {% if ticket.status == 'ACTIVE' %}bg-emerald-500/10 text-emerald-400
+          {% elif ticket.status == 'CHECKED_IN' %}bg-amber-500/10 text-amber-400
+          {% elif ticket.status == 'REVOKED' %}bg-red-500/10 text-red-400
+          {% else %}bg-slate-500/10 text-slate-400{% endif %}">
+          {{ ticket.status }}
+        </span>
+      </div>
+    </div>
+
+    <!-- QR Code -->
+    <div class="flex flex-col items-center">
+      <div class="bg-white p-4 rounded-xl inline-block mb-4">
+        <img src="data:image/png;base64,{{ qr_b64 }}" alt="Ticket QR Code" class="w-48 h-48">
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="flex flex-wrap gap-3 justify-center">
+        <a href="{% url 'events:ticket_qr_download' ticket.unique_token %}" download
+          class="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg btn-primary text-white text-sm font-bold shadow-lg shadow-brand-500/25">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
+          </svg>
+          Download QR Code
+        </a>
+
+        <!-- Add to Google Calendar -->
+        <a href="https://calendar.google.com/calendar/r/eventedit?text={{ ticket.event.title|urlencode }}&dates={{ ticket.event.start_datetime|date:'Ymd\THis\Z' }}/{{ ticket.event.end_datetime|date:'Ymd\THis\Z' }}&location={{ ticket.event.location|urlencode }}&details=Ticket+for+{{ ticket.tier.name|urlencode }}+%E2%80%94+{{ ticket.event.title|urlencode }}"
+          target="_blank" rel="noopener noreferrer"
+          class="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-white text-sm font-medium transition-colors">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+          </svg>
+          Add to Calendar
+        </a>
+      </div>
+
+      <p class="text-slate-500 text-xs mt-4 text-center">Present this QR code at the venue entrance for scanning</p>
+    </div>
+  </div>
+  {% endif %}
+
+</div>
+{% endblock %}

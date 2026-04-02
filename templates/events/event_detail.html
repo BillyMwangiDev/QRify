@@ -2,19 +2,80 @@
 
 {% block content %}
 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-  <!-- Header -->
-  <div class="flex justify-between items-start mb-8">
-    <div>
-      <a href="{% url 'dashboard' %}" class="text-slate-400 hover:text-white mb-2 inline-block">&larr; Back to
-        Dashboard</a>
-      <h1 class="text-3xl font-bold">{{ event.title }}</h1>
-      <p class="text-slate-400">{{ event.start_datetime|date:"M d, Y • h:i A" }} • {{ event.location }}</p>
+
+  <!-- Messages -->
+  {% if messages %}
+  <div class="mb-6 space-y-2">
+    {% for message in messages %}
+    <div class="p-4 rounded-lg text-sm font-medium
+      {% if message.tags == 'error' %}bg-red-500/10 border border-red-500/30 text-red-400
+      {% else %}bg-emerald-500/10 border border-emerald-500/30 text-emerald-400{% endif %}">
+      {{ message }}
     </div>
-    <div class="flex gap-3">
-      <span
-        class="px-3 py-1 rounded-full text-xs font-bold {% if event.is_published %}bg-emerald-500/10 text-emerald-500{% else %}bg-amber-500/10 text-amber-500{% endif %}">
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <!-- Onboarding "Next Steps" Panel -->
+  {% if not event.tiers.exists or not event.is_published %}
+  <div class="glass-panel p-6 rounded-xl border border-amber-500/20 mb-8">
+    <h3 class="text-base font-bold text-amber-400 mb-4 flex items-center gap-2">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"></path>
+      </svg>
+      Next Steps to Go Live
+    </h3>
+    <div class="space-y-3">
+      <div class="flex items-center gap-3">
+        {% if event.tiers.exists %}
+        <div class="w-6 h-6 rounded-full bg-emerald-500/20 flex items-center justify-center flex-shrink-0">
+          <svg class="w-3 h-3 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
+        </div>
+        <span class="text-slate-400 line-through text-sm">Add at least one ticket tier</span>
+        {% else %}
+        <div class="w-6 h-6 rounded-full bg-amber-500/20 flex items-center justify-center flex-shrink-0 text-amber-400 text-xs font-bold">1</div>
+        <span class="text-white text-sm">Add a ticket tier <span class="text-slate-500">(scroll down to "Ticket Tiers")</span></span>
+        {% endif %}
+      </div>
+      <div class="flex items-center gap-3">
+        {% if event.is_published %}
+        <div class="w-6 h-6 rounded-full bg-emerald-500/20 flex items-center justify-center flex-shrink-0">
+          <svg class="w-3 h-3 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
+        </div>
+        <span class="text-slate-400 line-through text-sm">Publish your event</span>
+        {% else %}
+        <div class="w-6 h-6 rounded-full bg-amber-500/20 flex items-center justify-center flex-shrink-0 text-amber-400 text-xs font-bold">2</div>
+        <span class="text-white text-sm">Publish your event
+          <a href="{% url 'events:edit' event.id %}" class="ml-2 text-brand-500 hover:opacity-80 text-xs underline">Edit Event &rarr;</a>
+        </span>
+        {% endif %}
+      </div>
+      <div class="flex items-center gap-3">
+        <div class="w-6 h-6 rounded-full bg-slate-700 flex items-center justify-center flex-shrink-0 text-slate-400 text-xs font-bold">3</div>
+        <span class="text-slate-400 text-sm">Share the event link with attendees <span class="text-slate-500">(see "Share with Attendees" in sidebar)</span></span>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- Header -->
+  <div class="flex justify-between items-start mb-8 flex-wrap gap-4">
+    <div>
+      <a href="{% url 'dashboard' %}" class="text-slate-400 hover:text-white mb-2 inline-block">&larr; Back to Dashboard</a>
+      <h1 class="text-3xl font-bold">{{ event.title }}</h1>
+      <p class="text-slate-400">{{ event.start_datetime|date:"M d, Y • h:i A" }} &bull; {{ event.location }}</p>
+      {% if event.description %}
+      <p class="text-slate-300 mt-2 max-w-2xl">{{ event.description }}</p>
+      {% endif %}
+    </div>
+    <div class="flex items-center gap-3">
+      <span class="px-3 py-1 rounded-full text-xs font-bold {% if event.is_published %}bg-emerald-500/10 text-emerald-500{% else %}bg-amber-500/10 text-amber-500{% endif %}">
         {{ event.is_published|yesno:"PUBLISHED,DRAFT" }}
       </span>
+      <a href="{% url 'events:edit' event.id %}"
+        class="px-4 py-2 rounded-lg bg-slate-700 hover:bg-slate-600 text-white text-sm font-medium transition-colors">
+        Edit Event
+      </a>
     </div>
   </div>
 
@@ -22,7 +83,7 @@
     <!-- Main Content -->
     <div class="lg:col-span-2 space-y-6">
 
-      <!-- Statistics Stub -->
+      <!-- Statistics -->
       <div class="grid grid-cols-3 gap-4">
         <div class="glass-panel p-4 rounded-xl border border-dark-border">
           <p class="text-slate-400 text-xs uppercase font-bold">Sold</p>
@@ -30,31 +91,19 @@
         </div>
         <div class="glass-panel p-4 rounded-xl border border-dark-border">
           <p class="text-slate-400 text-xs uppercase font-bold">Checked In</p>
-          <p class="text-2xl font-bold text-brand-500">0</p>
+          <p class="text-2xl font-bold text-brand-500">{{ checked_in }}</p>
         </div>
         <div class="glass-panel p-4 rounded-xl border border-dark-border">
           <p class="text-slate-400 text-xs uppercase font-bold">Revoked</p>
-          <p class="text-2xl font-bold text-red-500">0</p>
+          <p class="text-2xl font-bold text-red-500">{{ revoked }}</p>
         </div>
       </div>
 
-      <!-- Ticket Tiers List -->
+      <!-- Ticket Tiers (HTMX powered inline management) -->
       <div class="glass-panel p-6 rounded-xl border border-dark-border">
         <h3 class="text-lg font-bold mb-4">Ticket Tiers</h3>
-        <div class="space-y-3">
-          {% for tier in event.tiers.all %}
-          <div class="flex justify-between items-center p-3 bg-slate-800/50 rounded-lg">
-            <div>
-              <p class="font-bold">{{ tier.name }}</p>
-              <p class="text-sm text-slate-400">${{ tier.price }} • {{ tier.allocation }} allocated</p>
-            </div>
-            <div class="text-right">
-              <p class="text-sm font-bold">{{ tier.tickets.count }} sold</p>
-            </div>
-          </div>
-          {% empty %}
-          <p class="text-slate-500 text-center py-4">No tiers defined.</p>
-          {% endfor %}
+        <div id="tier-section">
+          {% include 'events/_tier_list.html' %}
         </div>
       </div>
 
@@ -62,39 +111,158 @@
 
     <!-- Sidebar / Actions -->
     <div class="space-y-6">
-      <!-- Bullet Ticket Upload -->
+
+      <!-- Share with Attendees -->
+      <div class="glass-panel p-6 rounded-xl border border-dark-border">
+        <h3 class="text-lg font-bold mb-3">Share with Attendees</h3>
+        {% if event.is_published %}
+        <p class="text-sm text-slate-400 mb-3">Send this link so attendees can purchase tickets.</p>
+        <div class="flex gap-2">
+          <input type="text" id="share-url" readonly
+            value="{{ request.scheme }}://{{ request.get_host }}{% url 'events:buy' event.id %}"
+            class="flex-1 bg-dark-bg border border-dark-border rounded-lg px-3 py-2 text-white text-xs focus:outline-none truncate">
+          <button onclick="navigator.clipboard.writeText(document.getElementById('share-url').value).then(()=>{this.textContent='Copied!';setTimeout(()=>{this.textContent='Copy'},2000)})"
+            class="px-3 py-2 rounded-lg bg-brand-500 hover:opacity-90 text-white text-xs font-bold flex-shrink-0 transition-all">
+            Copy
+          </button>
+        </div>
+        {% else %}
+        <p class="text-sm text-slate-500 mb-3">Publish your event to generate a shareable link.</p>
+        <a href="{% url 'events:edit' event.id %}"
+          class="block w-full text-center py-2 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 text-sm font-medium transition-colors">
+          Publish Event &rarr;
+        </a>
+        {% endif %}
+      </div>
+
+      <!-- Bulk Ticket Upload -->
       <div class="glass-panel p-6 rounded-xl border border-dark-border">
         <h3 class="text-lg font-bold mb-4">Bulk Issue Tickets</h3>
-        <p class="text-sm text-slate-400 mb-4">Upload a CSV file (email, name, tier_name) to batch generate and email
-          tickets.</p>
-
+        <p class="text-sm text-slate-400 mb-4">Upload a CSV file (email, name, tier_name) to batch generate and email tickets.</p>
         <form method="post" enctype="multipart/form-data" action="{% url 'events:bulk_upload' event.id %}">
           {% csrf_token %}
-          <input type="file" name="csv_file" accept=".csv" class="block w-full text-sm text-slate-400
-                        file:mr-4 file:py-2 file:px-4
-                        file:rounded-full file:border-0
-                        file:text-sm file:font-semibold
-                        file:bg-brand-500/10 file:text-brand-500
-                        hover:file:bg-brand-500/20 mb-4
-                    " />
+          <input type="file" name="csv_file" accept=".csv"
+            class="block w-full text-sm text-slate-400 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-brand-500/10 file:text-brand-500 hover:file:bg-brand-500/20 mb-4" />
           <button type="submit" class="w-full btn-primary py-2 rounded-lg font-bold text-white shadow-lg">
             Upload & Generate
           </button>
         </form>
+        <!-- Bulk upload progress (HTMX polling) -->
+        <div id="bulk-status-{{ event.id }}"
+          hx-get="{% url 'events:bulk_status' event.id %}"
+          hx-trigger="load"
+          hx-target="#bulk-status-{{ event.id }}"
+          hx-swap="outerHTML">
+        </div>
       </div>
 
-      <!-- M-Pesa Test (Phase 2) -->
+      <!-- M-Pesa Test -->
       <div class="glass-panel p-6 rounded-xl border border-dark-border">
         <h3 class="text-lg font-bold mb-4">M-Pesa Payment Test</h3>
-        <form method="post" action="{% url 'events:mpesa_pay' event.id %}">
+        <form method="post" action="{% url 'events:mpesa_pay' event.id %}" class="space-y-3">
           {% csrf_token %}
+          <div>
+            <label class="text-sm text-slate-400 block mb-1">Phone Number</label>
+            <input type="text" name="phone" placeholder="2547XXXXXXXX"
+              class="w-full bg-dark-bg border border-dark-border rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+          </div>
+          <div>
+            <label class="text-sm text-slate-400 block mb-1">Tier (optional)</label>
+            <select name="tier_id"
+              class="w-full bg-dark-bg border border-dark-border rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+              <option value="">-- Select tier --</option>
+              {% for tier in event.tiers.all %}
+              <option value="{{ tier.id }}">{{ tier.name }} (KES {{ tier.price }})</option>
+              {% endfor %}
+            </select>
+          </div>
           <button type="submit"
             class="w-full py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold transition-colors">
-            Initial STK Push
+            Initiate STK Push
           </button>
         </form>
       </div>
+
+      <!-- Quick Actions -->
+      <div class="glass-panel p-6 rounded-xl border border-dark-border">
+        <h3 class="text-lg font-bold mb-4">Quick Actions</h3>
+        <a href="{% url 'scanner' %}?event_id={{ event.id }}"
+          class="block w-full text-center py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-bold transition-colors mb-3">
+          Open Scanner
+        </a>
+        <a href="{% url 'events:checkin_dashboard' event.id %}"
+          class="block w-full text-center py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold transition-colors mb-3">
+          Live Check-In Dashboard
+        </a>
+        <a href="{% url 'events:export_attendees' event.id %}"
+          class="block w-full text-center py-2 rounded-lg bg-slate-700 hover:bg-slate-600 text-white font-medium transition-colors text-sm mb-3">
+          Export Attendees CSV
+        </a>
+        <a href="{% url 'events:buy' event.id %}"
+          class="block w-full text-center py-2 rounded-lg bg-slate-700 hover:bg-slate-600 text-white font-medium transition-colors text-sm">
+          View Purchase Page
+        </a>
+      </div>
+
     </div>
   </div>
+
+  <!-- Attendees Table (P2-3) -->
+  <div class="glass-panel p-6 rounded-xl border border-dark-border mt-8">
+    <div class="flex items-center justify-between mb-4">
+      <h3 class="text-lg font-bold">Attendees</h3>
+      <span class="text-sm text-slate-400">{{ attendees.count }} total</span>
+    </div>
+    {% if attendees %}
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm">
+        <thead>
+          <tr class="border-b border-dark-border text-slate-400 text-xs uppercase">
+            <th class="text-left pb-3 pr-4">Name</th>
+            <th class="text-left pb-3 pr-4">Email</th>
+            <th class="text-left pb-3 pr-4">Tier</th>
+            <th class="text-left pb-3 pr-4">Status</th>
+            <th class="text-left pb-3 pr-4">Purchased</th>
+            <th class="text-left pb-3"></th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-dark-border">
+          {% for ticket in attendees %}
+          <tr class="hover:bg-slate-800/30 transition-colors">
+            <td class="py-3 pr-4 font-medium text-white">{{ ticket.attendee_name|default:"—" }}</td>
+            <td class="py-3 pr-4 text-slate-400">{{ ticket.attendee_email }}</td>
+            <td class="py-3 pr-4 text-slate-300">{{ ticket.tier.name }}</td>
+            <td class="py-3 pr-4">
+              <span class="px-2 py-0.5 rounded-full text-xs font-bold
+                {% if ticket.status == 'ACTIVE' %}bg-emerald-500/10 text-emerald-400
+                {% elif ticket.status == 'CHECKED_IN' %}bg-brand-500/10 text-brand-400
+                {% elif ticket.status == 'REVOKED' %}bg-red-500/10 text-red-400
+                {% else %}bg-amber-500/10 text-amber-400{% endif %}">
+                {{ ticket.status }}
+              </span>
+            </td>
+            <td class="py-3 pr-4 text-slate-500 text-xs">{{ ticket.created_at|date:"M d, Y" }}</td>
+            <td class="py-3">
+              {% if ticket.status == 'ACTIVE' or ticket.status == 'PENDING' %}
+              <form method="post" action="{% url 'events:ticket_revoke' event.id ticket.id %}"
+                onsubmit="return confirm('Revoke this ticket? This cannot be undone.');">
+                {% csrf_token %}
+                <button type="submit"
+                  class="px-2 py-1 rounded text-xs bg-red-500/10 hover:bg-red-500/20 text-red-400 font-medium transition-colors">
+                  Revoke
+                </button>
+              </form>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <p class="text-slate-500 text-sm text-center py-6">No attendees yet.</p>
+    {% endif %}
+  </div>
+
 </div>
 {% endblock %}

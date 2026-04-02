@@ -9,6 +9,7 @@ qrcode
 pyzbar
 celery
 redis
+django-redis
 uvicorn
 psycopg2-binary
 python-dotenv
@@ -16,3 +17,6 @@ pytest-django
 factory_boy
 python-json-logger
 django-ratelimit
+segno
+requests
+africastalking

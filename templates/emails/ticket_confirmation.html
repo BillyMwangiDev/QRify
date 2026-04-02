@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Your Ticket – {{ event_title }}</title>
+<style>
+  body { margin: 0; padding: 0; background-color: #0f172a; font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; color: #e2e8f0; }
+  .wrapper { max-width: 600px; margin: 0 auto; padding: 32px 16px; }
+  .header { background-color: {{ primary_color }}; border-radius: 12px 12px 0 0; padding: 28px 32px; text-align: center; }
+  .header img { max-height: 48px; margin-bottom: 12px; }
+  .header h1 { margin: 0; font-size: 22px; font-weight: 700; color: #ffffff; }
+  .header p { margin: 6px 0 0; font-size: 14px; color: rgba(255,255,255,0.75); }
+  .body { background-color: #1e293b; padding: 32px; }
+  .greeting { font-size: 18px; font-weight: 600; color: #f1f5f9; margin-bottom: 8px; }
+  .text { font-size: 14px; color: #94a3b8; line-height: 1.6; margin-bottom: 20px; }
+  .detail-row { display: flex; gap: 8px; margin-bottom: 10px; font-size: 14px; }
+  .detail-label { color: #64748b; min-width: 80px; font-weight: 600; text-transform: uppercase; font-size: 11px; padding-top: 2px; }
+  .detail-value { color: #e2e8f0; }
+  .tier-badge { display: inline-block; background-color: {{ primary_color }}22; color: {{ primary_color }}; border: 1px solid {{ primary_color }}44; border-radius: 6px; padding: 3px 10px; font-size: 12px; font-weight: 700; }
+  .status-badge { display: inline-block; background-color: #10b98122; color: #10b981; border: 1px solid #10b98144; border-radius: 6px; padding: 3px 10px; font-size: 12px; font-weight: 700; }
+  .qr-section { text-align: center; padding: 24px 0; border-top: 1px solid #334155; border-bottom: 1px solid #334155; margin: 24px 0; }
+  .qr-section img { width: 180px; height: 180px; background-color: #ffffff; padding: 8px; border-radius: 8px; }
+  .qr-section p { font-size: 12px; color: #64748b; margin-top: 8px; }
+  .verify-btn { display: block; text-align: center; background-color: {{ primary_color }}; color: #ffffff; font-size: 15px; font-weight: 700; text-decoration: none; padding: 14px 28px; border-radius: 8px; margin: 24px 0; }
+  .security-note { background-color: #0f172a; border: 1px solid #1e3a5f; border-radius: 8px; padding: 14px; font-size: 12px; color: #475569; text-align: center; }
+  .security-note strong { color: #3b82f6; }
+  .footer { background-color: #0f172a; border-radius: 0 0 12px 12px; padding: 20px 32px; text-align: center; font-size: 12px; color: #475569; }
+</style>
+</head>
+<body>
+<div class="wrapper">
+  <div class="header">
+    {% if org_logo_url %}<img src="{{ org_logo_url }}" alt="{{ org_name }}">{% endif %}
+    <h1>{{ org_name }}</h1>
+    <p>Event Ticket Confirmation</p>
+  </div>
+
+  <div class="body">
+    <p class="greeting">Hi {{ attendee_name|default:"there" }}! 👋</p>
+    <p class="text">Your payment was confirmed. Here is your ticket for <strong style="color:#f1f5f9;">{{ event_title }}</strong>. Please present your QR code at the venue entrance.</p>
+
+    <div>
+      <div class="detail-row"><span class="detail-label">Event</span><span class="detail-value">{{ event_title }}</span></div>
+      <div class="detail-row"><span class="detail-label">Date</span><span class="detail-value">{{ event_date }}</span></div>
+      <div class="detail-row"><span class="detail-label">Location</span><span class="detail-value">{{ event_location }}</span></div>
+      <div class="detail-row"><span class="detail-label">Tier</span><span class="detail-value"><span class="tier-badge">{{ tier_name }}</span></span></div>
+      <div class="detail-row"><span class="detail-label">Status</span><span class="detail-value"><span class="status-badge">&#10003; CONFIRMED</span></span></div>
+    </div>
+
+    <div class="qr-section">
+      <img src="data:image/png;base64,{{ qr_b64 }}" alt="Ticket QR Code">
+      <p>Scan this QR code at the entrance</p>
+    </div>
+
+    <a href="{{ verify_url }}" class="verify-btn">✓ Verify Ticket Authenticity</a>
+
+    <div class="security-note">
+      <strong>🔐 Fraud-proof ticket</strong> — This ticket is cryptographically signed using QRify's secure signing system. Any tampered copy will be rejected at the gate.
+    </div>
+  </div>
+
+  <div class="footer">
+    Powered by <strong style="color:#3b82f6;">QRify</strong> &bull; Cryptographically Secure Event Ticketing<br>
+    If you have questions, contact {{ org_name }} directly.
+  </div>
+</div>
+</body>
+</html>

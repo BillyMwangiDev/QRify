@@ -1,0 +1,63 @@
+{% if tier_error %}
+<div class="mb-3 p-3 bg-red-500/10 border border-red-500/30 rounded-lg text-red-400 text-sm">
+  {{ tier_error }}
+</div>
+{% endif %}
+
+<div class="space-y-3" id="tier-list">
+  {% for tier in event.tiers.all %}
+  <div class="flex justify-between items-center p-3 bg-slate-800/50 rounded-lg">
+    <div>
+      <p class="font-bold">{{ tier.name }}</p>
+      <p class="text-sm text-slate-400">KES {{ tier.price }} &bull; {{ tier.allocation }} allocated</p>
+    </div>
+    <div class="flex items-center gap-4">
+      <span class="text-sm font-bold text-slate-300">{{ tier.tickets.count }} sold</span>
+      <form hx-post="{% url 'events:tier_delete' event.id tier.id %}"
+            hx-target="#tier-section"
+            hx-swap="innerHTML"
+            hx-confirm="Delete this tier?"
+            method="post">
+        {% csrf_token %}
+        <button type="submit"
+          class="text-xs text-red-400 hover:text-red-300 transition-colors px-2 py-1 rounded hover:bg-red-500/10">
+          Delete
+        </button>
+      </form>
+    </div>
+  </div>
+  {% empty %}
+  <p class="text-slate-500 text-center py-4 text-sm">No tiers yet. Add one below.</p>
+  {% endfor %}
+</div>
+
+<!-- Add Tier Form -->
+<form hx-post="{% url 'events:tier_add' event.id %}"
+      hx-target="#tier-section"
+      hx-swap="innerHTML"
+      method="post"
+      class="mt-4 pt-4 border-t border-dark-border">
+  {% csrf_token %}
+  <p class="text-sm font-semibold text-slate-300 mb-3">Add Tier</p>
+  <div class="grid grid-cols-3 gap-2 mb-3">
+    <div>
+      <label class="text-xs text-slate-500 mb-1 block">Name</label>
+      {{ tier_form.name }}
+      {% if tier_form.name.errors %}<p class="text-red-400 text-xs mt-1">{{ tier_form.name.errors.0 }}</p>{% endif %}
+    </div>
+    <div>
+      <label class="text-xs text-slate-500 mb-1 block">Price (KES)</label>
+      {{ tier_form.price }}
+      {% if tier_form.price.errors %}<p class="text-red-400 text-xs mt-1">{{ tier_form.price.errors.0 }}</p>{% endif %}
+    </div>
+    <div>
+      <label class="text-xs text-slate-500 mb-1 block">Allocation</label>
+      {{ tier_form.allocation }}
+      {% if tier_form.allocation.errors %}<p class="text-red-400 text-xs mt-1">{{ tier_form.allocation.errors.0 }}</p>{% endif %}
+    </div>
+  </div>
+  <button type="submit"
+    class="w-full py-2 text-sm rounded-lg bg-brand-500/10 hover:bg-brand-500/20 text-brand-400 font-medium transition-colors">
+    + Add Tier
+  </button>
+</form>

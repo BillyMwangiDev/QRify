@@ -195,17 +195,30 @@
                     <span class="text-xl font-bold tracking-tight">QRify</span>
                 </div>
 
+                <!-- Desktop Nav -->
                 <div class="hidden md:flex items-center gap-6">
                     <a href="{% url 'home' %}"
                         class="text-sm font-medium text-slate-400 hover:text-white transition-colors">Generator</a>
                     <a href="{% url 'tools:decoder' %}"
                         class="text-sm font-medium text-slate-400 hover:text-white transition-colors">Decoder</a>
+                    <a href="{% url 'events:list' %}"
+                        class="text-sm font-medium text-slate-400 hover:text-white transition-colors">Events</a>
                     <a href="{% url 'home' %}#features"
                         class="text-sm font-medium text-slate-400 hover:text-white transition-colors">Features</a>
 
                     {% if user.is_authenticated %}
                     <a href="{% url 'dashboard' %}"
                         class="text-sm font-medium text-slate-400 hover:text-white transition-colors">Dashboard</a>
+                    <a href="{% url 'events:my_tickets' %}"
+                        class="text-sm font-medium text-slate-400 hover:text-white transition-colors">My Tickets</a>
+                    {% if user.is_organizer %}
+                    <a href="{% url 'org_settings' %}"
+                        class="text-sm font-medium text-slate-400 hover:text-white transition-colors">Org Settings</a>
+                    <a href="{% url 'webhook_list' %}"
+                        class="text-sm font-medium text-slate-400 hover:text-white transition-colors">Webhooks</a>
+                    <a href="{% url 'billing' %}"
+                        class="text-sm font-medium text-slate-400 hover:text-white transition-colors">Billing</a>
+                    {% endif %}
                     <div class="flex items-center gap-3 pl-4 border-l border-dark-border">
                         <span class="text-sm text-slate-300">{{ user.username }}</span>
                         <form action="{% url 'logout' %}" method="post">
@@ -215,18 +228,52 @@
                     </div>
                     {% else %}
                     <div class="pl-4 border-l border-dark-border flex gap-3">
-                        <a href="{% url 'login' %}" class="text-sm font-medium text-slate-400 hover:text-white py-2">Log
-                            in</a>
-                        <!-- Placeholder for register, can point to login for MVP or a register view if we make one -->
+                        <a href="{% url 'login' %}" class="text-sm font-medium text-slate-400 hover:text-white py-2">Log in</a>
                         <a href="{% url 'signup' %}"
-                            class="text-sm font-medium bg-white/10 hover:bg-white/20 px-4 py-2 rounded-lg transition-colors border border-white/10">Sign
-                            up</a>
+                            class="text-sm font-medium bg-white/10 hover:bg-white/20 px-4 py-2 rounded-lg transition-colors border border-white/10">Sign up</a>
                     </div>
                     {% endif %}
                 </div>
+
+                <!-- Mobile Hamburger -->
+                <button id="mobile-menu-btn" class="md:hidden p-2 rounded-lg hover:bg-white/10 transition-colors" aria-label="Open menu">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                    </svg>
+                </button>
             </div>
         </div>
+
+        <!-- Mobile Menu Dropdown -->
+        <div id="mobile-menu" class="hidden md:hidden border-t border-dark-border px-4 py-4 space-y-3">
+            <a href="{% url 'home' %}" class="block text-sm font-medium text-slate-400 hover:text-white py-2">Generator</a>
+            <a href="{% url 'tools:decoder' %}" class="block text-sm font-medium text-slate-400 hover:text-white py-2">Decoder</a>
+            <a href="{% url 'events:list' %}" class="block text-sm font-medium text-slate-400 hover:text-white py-2">Events</a>
+            <a href="{% url 'home' %}#features" class="block text-sm font-medium text-slate-400 hover:text-white py-2">Features</a>
+            {% if user.is_authenticated %}
+            <a href="{% url 'dashboard' %}" class="block text-sm font-medium text-slate-400 hover:text-white py-2">Dashboard</a>
+            <a href="{% url 'events:my_tickets' %}" class="block text-sm font-medium text-slate-400 hover:text-white py-2">My Tickets</a>
+            {% if user.is_organizer %}
+            <a href="{% url 'org_settings' %}" class="block text-sm font-medium text-slate-400 hover:text-white py-2">Org Settings</a>
+            <a href="{% url 'billing' %}" class="block text-sm font-medium text-slate-400 hover:text-white py-2">Billing</a>
+            {% endif %}
+            <form action="{% url 'logout' %}" method="post" class="pt-2 border-t border-dark-border">
+                {% csrf_token %}
+                <button type="submit" class="text-sm text-slate-400 hover:text-white">Logout ({{ user.username }})</button>
+            </form>
+            {% else %}
+            <div class="pt-2 border-t border-dark-border flex gap-3">
+                <a href="{% url 'login' %}" class="text-sm font-medium text-slate-400 hover:text-white py-2">Log in</a>
+                <a href="{% url 'signup' %}" class="text-sm font-medium bg-white/10 hover:bg-white/20 px-4 py-2 rounded-lg transition-colors border border-white/10">Sign up</a>
+            </div>
+            {% endif %}
+        </div>
     </nav>
+    <script>
+        document.getElementById('mobile-menu-btn').addEventListener('click', function () {
+            document.getElementById('mobile-menu').classList.toggle('hidden');
+        });
+    </script>
 
     <!-- Main Content -->
     <main class="flex-grow relative overflow-hidden animate-fade-in">

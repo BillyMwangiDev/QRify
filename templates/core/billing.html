@@ -1,0 +1,183 @@
+{% extends 'base.html' %}
+
+{% block title %}Billing & Plans - QRify{% endblock %}
+
+{% block content %}
+<div class="max-w-5xl mx-auto px-4 py-12">
+
+  <div class="mb-8">
+    <a href="{% url 'dashboard' %}" class="text-slate-400 hover:text-white mb-2 inline-block">&larr; Back to Dashboard</a>
+    <h1 class="text-3xl font-bold">Billing & Plans</h1>
+    <p class="text-slate-400">Manage your subscription. No per-ticket commissions — ever.</p>
+  </div>
+
+  {% if messages %}
+  <div class="mb-6 space-y-2">
+    {% for message in messages %}
+    <div class="p-4 rounded-lg text-sm font-medium
+      {% if message.tags == 'error' %}bg-red-500/10 border border-red-500/30 text-red-400
+      {% else %}bg-emerald-500/10 border border-emerald-500/30 text-emerald-400{% endif %}">
+      {{ message }}
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <!-- Current Plan + Usage -->
+  <div class="glass-panel p-6 rounded-xl border border-dark-border mb-10">
+    <div class="flex flex-wrap items-center justify-between gap-4">
+      <div>
+        <p class="text-slate-400 text-sm uppercase font-bold mb-1">Current Plan</p>
+        <div class="flex items-center gap-3">
+          <span class="text-2xl font-bold capitalize">{{ org.plan }}</span>
+          {% if org.is_plan_active %}
+          <span class="px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 text-xs font-bold">ACTIVE</span>
+          {% else %}
+          <span class="px-2 py-0.5 rounded-full bg-red-500/10 text-red-400 text-xs font-bold">EXPIRED</span>
+          {% endif %}
+        </div>
+        {% if org.plan_expires_at and org.plan != 'free' %}
+        <p class="text-slate-500 text-sm mt-1">Renews {{ org.plan_expires_at|date:"M d, Y" }}</p>
+        {% endif %}
+      </div>
+      <div class="grid grid-cols-2 gap-6">
+        <div class="text-center">
+          <p class="text-2xl font-bold">{{ event_count }}{% if event_limit %}<span class="text-slate-500 text-lg">/{{ event_limit }}</span>{% endif %}</p>
+          <p class="text-slate-400 text-xs uppercase">Events</p>
+        </div>
+        <div class="text-center">
+          <p class="text-2xl font-bold">{{ ticket_count }}</p>
+          <p class="text-slate-400 text-xs uppercase">Total Tickets</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pricing Table -->
+  <h2 class="text-xl font-bold mb-6">Upgrade Your Plan</h2>
+  <div class="grid md:grid-cols-4 gap-4 mb-8">
+
+    <!-- Free -->
+    <div class="glass-panel p-6 rounded-xl border {% if org.plan == 'free' %}border-brand-500/50{% else %}border-dark-border{% endif %} flex flex-col">
+      {% if org.plan == 'free' %}<span class="text-xs font-bold text-brand-400 uppercase mb-2">Current</span>{% endif %}
+      <h3 class="text-lg font-bold mb-1">Free</h3>
+      <p class="text-3xl font-bold mb-1">KES 0<span class="text-slate-500 text-sm font-normal">/mo</span></p>
+      <ul class="text-sm text-slate-400 space-y-2 my-4 flex-grow">
+        <li>&#10003; 2 active events</li>
+        <li>&#10003; 100 tickets/event</li>
+        <li>&#10003; M-Pesa payments</li>
+        <li>&#10003; QR ticket scanning</li>
+        <li class="text-slate-600">&#215; Org branding</li>
+        <li class="text-slate-600">&#215; CSV export</li>
+      </ul>
+      {% if org.plan != 'free' %}
+      <p class="text-xs text-slate-500 text-center">— Downgrade not available —</p>
+      {% endif %}
+    </div>
+
+    <!-- Starter -->
+    <div class="glass-panel p-6 rounded-xl border {% if org.plan == 'starter' %}border-brand-500/50{% else %}border-dark-border{% endif %} flex flex-col">
+      {% if org.plan == 'starter' %}<span class="text-xs font-bold text-brand-400 uppercase mb-2">Current</span>{% endif %}
+      <h3 class="text-lg font-bold mb-1">Starter</h3>
+      <p class="text-3xl font-bold mb-1">KES 999<span class="text-slate-500 text-sm font-normal">/mo</span></p>
+      <ul class="text-sm text-slate-400 space-y-2 my-4 flex-grow">
+        <li>&#10003; 10 active events</li>
+        <li>&#10003; 500 tickets/event</li>
+        <li>&#10003; SMS ticket delivery</li>
+        <li>&#10003; Org branding</li>
+        <li>&#10003; Attendee CSV export</li>
+        <li class="text-slate-600">&#215; Live dashboard</li>
+      </ul>
+      {% if org.plan not in 'starter,pro,enterprise' %}
+      <button onclick="openMpesaModal('starter', 999)"
+        class="w-full btn-primary py-2 rounded-lg font-bold text-white text-sm mt-auto">
+        Upgrade via M-Pesa
+      </button>
+      {% endif %}
+    </div>
+
+    <!-- Pro -->
+    <div class="glass-panel p-6 rounded-xl border {% if org.plan == 'pro' %}border-brand-500/50{% else %}border-dark-border{% endif %} relative flex flex-col">
+      <span class="absolute -top-3 left-1/2 -translate-x-1/2 bg-brand-500 text-white text-xs font-bold px-3 py-1 rounded-full">POPULAR</span>
+      {% if org.plan == 'pro' %}<span class="text-xs font-bold text-brand-400 uppercase mb-2">Current</span>{% endif %}
+      <h3 class="text-lg font-bold mb-1">Pro</h3>
+      <p class="text-3xl font-bold mb-1">KES 3,499<span class="text-slate-500 text-sm font-normal">/mo</span></p>
+      <ul class="text-sm text-slate-400 space-y-2 my-4 flex-grow">
+        <li>&#10003; Unlimited events</li>
+        <li>&#10003; Unlimited tickets</li>
+        <li>&#10003; Live check-in dashboard</li>
+        <li>&#10003; Webhooks</li>
+        <li>&#10003; Bulk upload</li>
+        <li>&#10003; Everything in Starter</li>
+      </ul>
+      {% if org.plan not in 'pro,enterprise' %}
+      <button onclick="openMpesaModal('pro', 3499)"
+        class="w-full btn-primary py-2 rounded-lg font-bold text-white text-sm mt-auto">
+        Upgrade via M-Pesa
+      </button>
+      {% endif %}
+    </div>
+
+    <!-- Enterprise -->
+    <div class="glass-panel p-6 rounded-xl border {% if org.plan == 'enterprise' %}border-brand-500/50{% else %}border-dark-border{% endif %} flex flex-col">
+      {% if org.plan == 'enterprise' %}<span class="text-xs font-bold text-brand-400 uppercase mb-2">Current</span>{% endif %}
+      <h3 class="text-lg font-bold mb-1">Enterprise</h3>
+      <p class="text-3xl font-bold mb-1">KES 9,999<span class="text-slate-500 text-sm font-normal">/mo</span></p>
+      <ul class="text-sm text-slate-400 space-y-2 my-4 flex-grow">
+        <li>&#10003; Multi-org</li>
+        <li>&#10003; White-label email</li>
+        <li>&#10003; Custom gate IDs</li>
+        <li>&#10003; SLA support</li>
+        <li>&#10003; Everything in Pro</li>
+      </ul>
+      {% if org.plan != 'enterprise' %}
+      <button onclick="openMpesaModal('enterprise', 9999)"
+        class="w-full btn-primary py-2 rounded-lg font-bold text-white text-sm mt-auto">
+        Upgrade via M-Pesa
+      </button>
+      {% endif %}
+    </div>
+
+  </div>
+
+  <p class="text-center text-slate-500 text-sm">&#10003; No per-ticket commissions &nbsp;&#10003; Cancel anytime &nbsp;&#10003; Full data ownership</p>
+
+</div>
+
+<!-- M-Pesa Upgrade Modal -->
+<div id="mpesa-modal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden flex items-center justify-center">
+  <div class="glass-panel p-8 rounded-2xl border border-dark-border w-full max-w-sm mx-4">
+    <h3 class="text-xl font-bold mb-2">Upgrade via M-Pesa</h3>
+    <p id="modal-plan-label" class="text-slate-400 mb-6"></p>
+    <form method="post" action="{% url 'billing' %}" class="space-y-4">
+      {% csrf_token %}
+      <input type="hidden" name="plan" id="modal-plan-input">
+      <input type="hidden" name="amount" id="modal-amount-input">
+      <div>
+        <label class="text-sm text-slate-400 block mb-1">M-Pesa Phone</label>
+        <input type="text" name="phone" placeholder="2547XXXXXXXX" required
+          class="w-full bg-dark-bg border border-dark-border rounded-lg px-4 py-3 text-white focus:outline-none focus:ring-2 focus:ring-brand-500">
+      </div>
+      <button type="submit"
+        class="w-full btn-primary py-3 rounded-lg font-bold text-white">
+        Pay KES <span id="modal-amount-label"></span>
+      </button>
+    </form>
+    <button onclick="closeMpesaModal()" class="mt-4 w-full text-center text-slate-500 hover:text-white text-sm">Cancel</button>
+  </div>
+</div>
+
+<script>
+  function openMpesaModal(plan, amount) {
+    document.getElementById('modal-plan-input').value = plan;
+    document.getElementById('modal-amount-input').value = amount;
+    document.getElementById('modal-plan-label').textContent =
+      'Upgrading to ' + plan.charAt(0).toUpperCase() + plan.slice(1) + ' — KES ' + amount.toLocaleString() + '/month';
+    document.getElementById('modal-amount-label').textContent = amount.toLocaleString();
+    document.getElementById('mpesa-modal').classList.remove('hidden');
+  }
+  function closeMpesaModal() {
+    document.getElementById('mpesa-modal').classList.add('hidden');
+  }
+</script>
+{% endblock %}

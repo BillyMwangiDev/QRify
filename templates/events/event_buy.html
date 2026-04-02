@@ -1,0 +1,117 @@
+{% extends 'base.html' %}
+
+{% block title %}Buy Ticket - {{ event.title }} - QRify{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto px-4 py-12">
+
+  <!-- Back link -->
+  <a href="{% url 'events:list' %}" class="text-slate-400 hover:text-white mb-6 inline-block">&larr; Back to Events</a>
+
+  <!-- Event Info -->
+  <div class="glass-panel p-8 rounded-xl border border-dark-border mb-8">
+    {% with org=event.organizer %}
+    <div class="flex items-center gap-3 mb-4 pb-4 border-b border-dark-border">
+      {% if org.logo %}
+      <img src="{{ org.logo.url }}" alt="{{ org.name }}" class="w-10 h-10 rounded-lg object-cover">
+      {% else %}
+      <div class="w-10 h-10 rounded-lg flex items-center justify-center" style="background-color: {{ org.primary_color }}22">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="color: {{ org.primary_color }}">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path>
+        </svg>
+      </div>
+      {% endif %}
+      <p class="text-slate-400 text-sm">Organized by <span class="text-white font-medium">{{ org.name }}</span></p>
+    </div>
+    {% endwith %}
+    <h1 class="text-3xl font-bold mb-2">{{ event.title }}</h1>
+    <p class="text-slate-400 mb-4">{{ event.start_datetime|date:"l, F d, Y • h:i A" }} &bull; {{ event.location }}</p>
+    {% if event.description %}
+    <p class="text-slate-300">{{ event.description }}</p>
+    {% endif %}
+  </div>
+
+  <!-- Messages -->
+  {% if messages %}
+  <div class="mb-6 space-y-2">
+    {% for message in messages %}
+    <div class="p-4 rounded-lg text-sm font-medium
+      {% if message.tags == 'error' %}bg-red-500/10 border border-red-500/30 text-red-400
+      {% else %}bg-emerald-500/10 border border-emerald-500/30 text-emerald-400{% endif %}">
+      {{ message }}
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <!-- Purchase Form -->
+  <div class="glass-panel p-8 rounded-xl border border-dark-border">
+    <h2 class="text-xl font-bold mb-6">Purchase Ticket</h2>
+
+    {% if event.tiers.all %}
+    <form method="post" class="space-y-6">
+      {% csrf_token %}
+
+      <!-- Tier Selection -->
+      <div>
+        <label class="block text-sm font-medium text-slate-300 mb-3">Select Ticket Tier</label>
+        <div class="space-y-3">
+          {% for tier in event.tiers.all %}
+          {% with sold_out=tier.tickets.count %}
+          <label class="flex items-center justify-between p-4 rounded-lg border
+            {% if sold_out >= tier.allocation %}border-red-500/30 opacity-60 cursor-not-allowed{% else %}border-dark-border hover:border-brand-500/50 cursor-pointer has-[:checked]:border-brand-500 has-[:checked]:bg-brand-500/5{% endif %}
+            transition-colors">
+            <div class="flex items-center gap-3">
+              <input type="radio" name="tier_id" value="{{ tier.id }}" required
+                {% if sold_out >= tier.allocation %}disabled{% endif %}
+                class="w-4 h-4 text-brand-500 bg-dark-bg border-dark-border focus:ring-brand-500">
+              <div>
+                <p class="font-bold">{{ tier.name }}</p>
+                {% if sold_out >= tier.allocation %}
+                  <p class="text-sm text-red-400 font-bold">SOLD OUT</p>
+                {% else %}
+                  <p class="text-sm text-slate-400">{{ tier.allocation|add:"-0" }} allocated &bull; {{ sold_out }} sold</p>
+                {% endif %}
+              </div>
+            </div>
+            <span class="font-bold {% if sold_out >= tier.allocation %}text-red-400{% else %}text-white{% endif %}">KES {{ tier.price }}</span>
+          </label>
+          {% endwith %}
+          {% endfor %}
+        </div>
+      </div>
+
+      <!-- Phone Number -->
+      <div>
+        <label for="phone" class="block text-sm font-medium text-slate-300 mb-2">M-Pesa Phone Number</label>
+        <input type="text" name="phone" id="phone" placeholder="2547XXXXXXXX" required
+          class="w-full bg-dark-bg border border-dark-border rounded-lg px-4 py-3 text-white placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-brand-500 transition-all">
+        <p class="text-xs text-slate-500 mt-1">Format: 254XXXXXXXXX (include country code)</p>
+      </div>
+
+      <!-- Ticket recipient info -->
+      <div class="p-4 rounded-lg bg-slate-800/50 border border-dark-border">
+        <p class="text-sm text-slate-400">
+          <svg class="w-4 h-4 inline mr-1 text-brand-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path>
+          </svg>
+          Ticket will be emailed to <strong class="text-white">{{ user.email }}</strong> after payment confirmation.
+        </p>
+      </div>
+
+      <button type="submit" id="pay-btn"
+        onclick="this.disabled=true; this.innerHTML='<svg class=\'animate-spin w-5 h-5 inline mr-2\' fill=\'none\' viewBox=\'0 0 24 24\'><circle class=\'opacity-25\' cx=\'12\' cy=\'12\' r=\'10\' stroke=\'currentColor\' stroke-width=\'4\'></circle><path class=\'opacity-75\' fill=\'currentColor\' d=\'M4 12a8 8 0 018-8v8z\'></path></svg>Processing...'; this.closest(\'form\').submit();"
+        class="w-full btn-primary py-4 rounded-lg font-bold text-white shadow-lg shadow-brand-500/25 text-lg disabled:opacity-60 disabled:cursor-not-allowed">
+        Pay with M-Pesa
+      </button>
+    </form>
+    {% else %}
+    <div class="text-center py-8 text-slate-500">
+      <p>No ticket tiers available for this event yet.</p>
+      <p class="text-sm mt-2">Please check back later.</p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

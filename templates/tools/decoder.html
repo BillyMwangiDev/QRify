@@ -1,47 +1,148 @@
 {% extends 'base.html' %}
 
 {% block content %}
-<div class="max-w-2xl mx-auto px-4 py-12">
-  <h1 class="text-3xl font-bold mb-8 text-center">QR Code Decoder</h1>
+<div class="max-w-7xl mx-auto px-4 py-12">
+  <h1 class="text-3xl md:text-4xl font-bold mb-4 text-center">
+    QR Code <span class="gradient-text">Decoder</span>
+  </h1>
+  <p class="text-slate-400 text-center mb-12 max-w-2xl mx-auto">
+    Upload any QR code image to instantly decode and extract the embedded data
+  </p>
 
-  <div class="glass-panel p-8 rounded-xl border border-dark-border">
-    <form method="post" enctype="multipart/form-data" class="space-y-6">
-      {% csrf_token %}
+  <div class="grid md:grid-cols-2 gap-8 max-w-6xl mx-auto">
+    <!-- Left Panel - Upload -->
+    <div class="glass-panel p-8 rounded-xl border border-dark-border">
+      <h2 class="text-xl font-bold mb-6">Upload QR Image</h2>
 
-      <div
-        class="border-2 border-dashed border-slate-700 rounded-lg p-12 text-center hover:border-brand-500 transition-colors">
-        <input type="file" name="qr_image" accept="image/*" class="hidden" id="qr-input" onchange="this.form.submit()">
-        <label for="qr-input" class="cursor-pointer">
-          <div class="text-brand-500 mb-2">
-            <svg class="w-12 h-12 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path>
-            </svg>
-          </div>
-          <p class="text-lg font-bold text-white">Upload QR Image</p>
-          <p class="text-slate-400">Click to browse or drop file here</p>
-        </label>
+      <form method="post" enctype="multipart/form-data" class="space-y-6">
+        {% csrf_token %}
+
+        <div
+          class="border-2 border-dashed border-slate-700 rounded-lg p-12 text-center hover:border-brand-500 transition-colors cursor-pointer">
+          <input type="file" name="qr_image" accept="image/*" class="hidden" id="qr-input"
+            onchange="previewImage(event); this.form.submit()">
+          <label for="qr-input" class="cursor-pointer">
+            <div class="text-brand-500 mb-2">
+              <svg class="w-12 h-12 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path>
+              </svg>
+            </div>
+            <p class="text-lg font-bold text-white">Upload QR Image</p>
+            <p class="text-slate-400 text-sm">PNG, JPG, or WEBP (Max 5MB)</p>
+          </label>
+        </div>
+
+        <div id="image-preview" class="hidden">
+          <img id="preview-img" class="w-full rounded-lg border border-slate-700" alt="QR Preview">
+        </div>
+      </form>
+
+      {% if error %}
+      <div class="mt-6 p-4 bg-red-500/10 border border-red-500/50 rounded-lg text-red-400 text-sm">
+        <div class="flex items-start gap-2">
+          <svg class="w-5 h-5 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+          </svg>
+          <span>{{ error }}</span>
+        </div>
       </div>
+      {% endif %}
+    </div>
 
-    </form>
+    <!-- Right Panel - Results -->
+    <div class="glass-panel p-8 rounded-xl border border-dark-border">
+      <h2 class="text-xl font-bold mb-6">Decoded Data</h2>
 
-    {% if results %}
-    <div class="mt-8 space-y-4">
-      <h3 class="text-lg font-bold text-emerald-400">Decoded Results:</h3>
+      {% if results %}
       {% for res in results %}
-      <div class="bg-slate-800 p-4 rounded-lg break-all">
-        <p class="text-xs text-slate-500 uppercase mb-1">{{ res.type }}</p>
-        <p class="font-mono text-white">{{ res.data }}</p>
+      <div class="space-y-4">
+        <div class="flex items-center justify-between">
+          <span class="text-xs text-slate-500 uppercase font-semibold">{{ res.type }}</span>
+          <button onclick="copyToClipboard('{{ res.data|escapejs }}')"
+            class="text-xs bg-brand-500/10 hover:bg-brand-500/20 text-brand-400 px-3 py-1.5 rounded-md transition-colors flex items-center gap-1.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z">
+              </path>
+            </svg>
+            Copy
+          </button>
+        </div>
+
+        <div class="bg-dark-bg p-4 rounded-lg border border-slate-700 min-h-[200px] flex items-center">
+          <p class="font-mono text-sm text-white break-all select-all w-full">{{ res.data }}</p>
+        </div>
+
+        {% if res.data|slice:":4" == "http" %}
+        <div class="pt-2">
+          <a href="{{ res.data }}" target="_blank" rel="noopener noreferrer"
+            class="inline-flex items-center gap-2 text-sm text-brand-400 hover:text-brand-300 transition-colors font-medium">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path>
+            </svg>
+            Open Link in New Tab
+          </a>
+        </div>
+        {% endif %}
       </div>
       {% endfor %}
+      {% else %}
+      <div class="flex flex-col items-center justify-center h-[300px] text-center">
+        <div class="w-16 h-16 bg-slate-800 rounded-full flex items-center justify-center mb-4">
+          <svg class="w-8 h-8 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z">
+            </path>
+          </svg>
+        </div>
+        <p class="text-slate-500 text-sm">Upload a QR code to see decoded data here</p>
+      </div>
+      {% endif %}
     </div>
-    {% endif %}
+  </div>
 
-    {% if error %}
-    <div class="mt-8 p-4 bg-red-500/10 border border-red-500/50 rounded-lg text-red-400">
-      {{ error }}
-    </div>
-    {% endif %}
+  <!-- Copy Notification Toast -->
+  <div id="copy-notification"
+    class="fixed bottom-4 right-4 bg-emerald-500 text-white px-4 py-3 rounded-lg shadow-lg transform translate-y-20 transition-all duration-300 opacity-0 flex items-center gap-2">
+    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+    </svg>
+    Copied to clipboard!
   </div>
 </div>
+
+<script>
+  function previewImage(event) {
+    const preview = document.getElementById('image-preview');
+    const img = document.getElementById('preview-img');
+    const file = event.target.files[0];
+
+    if (file) {
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        img.src = e.target.result;
+        preview.classList.remove('hidden');
+      }
+      reader.readAsDataURL(file);
+    }
+  }
+
+  function copyToClipboard(text) {
+    navigator.clipboard.writeText(text).then(function () {
+      const notification = document.getElementById('copy-notification');
+      notification.style.transform = 'translateY(0)';
+      notification.style.opacity = '1';
+
+      setTimeout(function () {
+        notification.style.transform = 'translateY(20px)';
+        notification.style.opacity = '0';
+      }, 2000);
+    }).catch(function (err) {
+      console.error('Failed to copy: ', err);
+    });
+  }
+</script>
 {% endblock %}

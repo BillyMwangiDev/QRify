@@ -1,0 +1,86 @@
+<div id="checkin-stats"
+  hx-get="{% url 'events:checkin_stats' event.id %}"
+  hx-trigger="every 3s"
+  hx-target="#checkin-stats"
+  hx-swap="outerHTML">
+
+  <!-- Stat Cards -->
+  <div class="grid grid-cols-2 md:grid-cols-5 gap-4 mb-8">
+    <div class="glass-panel p-4 rounded-xl border border-dark-border text-center">
+      <p class="text-slate-400 text-xs uppercase font-bold mb-1">Total</p>
+      <p class="text-3xl font-bold">{{ total }}</p>
+    </div>
+    <div class="glass-panel p-4 rounded-xl border border-emerald-500/30 text-center">
+      <p class="text-emerald-400 text-xs uppercase font-bold mb-1">Checked In</p>
+      <p class="text-3xl font-bold text-emerald-400">{{ checked_in }}</p>
+    </div>
+    <div class="glass-panel p-4 rounded-xl border border-brand-500/30 text-center">
+      <p class="text-brand-500 text-xs uppercase font-bold mb-1">Active</p>
+      <p class="text-3xl font-bold text-brand-500">{{ active }}</p>
+    </div>
+    <div class="glass-panel p-4 rounded-xl border border-amber-500/30 text-center">
+      <p class="text-amber-400 text-xs uppercase font-bold mb-1">Pending</p>
+      <p class="text-3xl font-bold text-amber-400">{{ pending }}</p>
+    </div>
+    <div class="glass-panel p-4 rounded-xl border border-red-500/30 text-center">
+      <p class="text-red-400 text-xs uppercase font-bold mb-1">Revoked</p>
+      <p class="text-3xl font-bold text-red-400">{{ revoked }}</p>
+    </div>
+  </div>
+
+  <!-- Progress Bar -->
+  <div class="glass-panel p-6 rounded-xl border border-dark-border mb-8">
+    <div class="flex justify-between text-sm mb-2">
+      <span class="text-slate-400">Check-in Progress</span>
+      <span class="font-bold">{{ progress_pct }}%</span>
+    </div>
+    <div class="w-full bg-slate-700 rounded-full h-4 overflow-hidden">
+      <div class="h-4 rounded-full bg-emerald-500 transition-all duration-1000"
+        style="width: {{ progress_pct }}%"></div>
+    </div>
+    <p class="text-slate-500 text-xs mt-2 text-right">{{ checked_in }} of {{ total }} tickets scanned</p>
+  </div>
+
+  <!-- Recent Check-In Log -->
+  <div class="glass-panel rounded-xl border border-dark-border overflow-hidden">
+    <div class="p-4 border-b border-dark-border">
+      <h3 class="font-bold">Recent Scans</h3>
+    </div>
+    {% if recent_logs %}
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm">
+        <thead>
+          <tr class="border-b border-dark-border bg-slate-800/40">
+            <th class="text-left px-4 py-3 text-slate-400 font-medium">Time</th>
+            <th class="text-left px-4 py-3 text-slate-400 font-medium">Attendee</th>
+            <th class="text-left px-4 py-3 text-slate-400 font-medium">Tier</th>
+            <th class="text-left px-4 py-3 text-slate-400 font-medium">Gate</th>
+            <th class="text-left px-4 py-3 text-slate-400 font-medium">Result</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-dark-border">
+          {% for log in recent_logs %}
+          <tr class="hover:bg-slate-800/30 transition-colors">
+            <td class="px-4 py-3 text-slate-400 text-xs">{{ log.timestamp|date:"h:i:s A" }}</td>
+            <td class="px-4 py-3">{{ log.ticket.attendee_name|default:log.ticket.attendee_email|truncatechars:25 }}</td>
+            <td class="px-4 py-3 text-slate-400">{{ log.ticket.tier.name }}</td>
+            <td class="px-4 py-3 text-slate-500 text-xs">{{ log.gate_id|default:"—" }}</td>
+            <td class="px-4 py-3">
+              <span class="px-2 py-0.5 rounded-full text-xs font-bold
+                {% if log.result == 'SUCCESS' %}bg-emerald-500/10 text-emerald-400
+                {% elif log.result == 'DUPLICATE' %}bg-amber-500/10 text-amber-400
+                {% else %}bg-red-500/10 text-red-400{% endif %}">
+                {{ log.result }}
+              </span>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="px-4 py-8 text-center text-slate-500">No scans yet.</div>
+    {% endif %}
+  </div>
+
+</div>

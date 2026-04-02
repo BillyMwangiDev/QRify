@@ -1,0 +1,86 @@
+{% extends 'base.html' %}
+
+{% block title %}Org Settings - QRify{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto px-4 py-12">
+
+  <div class="mb-8">
+    <a href="{% url 'dashboard' %}" class="text-slate-400 hover:text-white mb-2 inline-block">&larr; Back to Dashboard</a>
+    <h1 class="text-3xl font-bold">Organization Settings</h1>
+    <p class="text-slate-400">Update your organization's branding and profile.</p>
+  </div>
+
+  {% if messages %}
+  <div class="mb-6 space-y-2">
+    {% for message in messages %}
+    <div class="p-4 rounded-lg text-sm font-medium
+      {% if message.tags == 'error' %}bg-red-500/10 border border-red-500/30 text-red-400
+      {% else %}bg-emerald-500/10 border border-emerald-500/30 text-emerald-400{% endif %}">
+      {{ message }}
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <div class="glass-panel p-8 rounded-xl border border-dark-border">
+    <form method="post" enctype="multipart/form-data" class="space-y-6">
+      {% csrf_token %}
+
+      <!-- Org Name -->
+      <div>
+        <label class="block text-sm font-medium text-slate-300 mb-2">Organization Name</label>
+        <input type="text" name="name" value="{{ form.name.value|default:'' }}"
+          class="w-full bg-dark-bg border border-dark-border rounded-lg px-4 py-3 text-white focus:outline-none focus:ring-2 focus:ring-brand-500 transition-all">
+        {% if form.name.errors %}
+        <p class="text-red-400 text-sm mt-1">{{ form.name.errors.0 }}</p>
+        {% endif %}
+      </div>
+
+      <!-- Logo Upload -->
+      <div>
+        <label class="block text-sm font-medium text-slate-300 mb-2">Logo</label>
+        {% if object.logo %}
+        <div class="mb-3 flex items-center gap-3">
+          <img src="{{ object.logo.url }}" alt="Current logo" class="w-16 h-16 rounded-lg object-cover">
+          <p class="text-sm text-slate-400">Current logo</p>
+        </div>
+        {% endif %}
+        <input type="file" name="logo" accept="image/*" id="logo-input"
+          class="block w-full text-sm text-slate-400 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-brand-500/10 file:text-brand-500 hover:file:bg-brand-500/20">
+        <!-- Live Preview -->
+        <img id="logo-preview" src="" alt="Preview" class="hidden mt-3 w-16 h-16 rounded-lg object-cover">
+      </div>
+
+      <!-- Brand Color -->
+      <div>
+        <label class="block text-sm font-medium text-slate-300 mb-2">Brand Color</label>
+        <div class="flex items-center gap-3">
+          <input type="color" name="primary_color" value="{{ form.primary_color.value|default:'#0ea5e9' }}"
+            class="w-12 h-12 rounded-lg cursor-pointer border border-dark-border bg-transparent">
+          <span class="text-sm text-slate-400">Used on event pages and ticket emails</span>
+        </div>
+      </div>
+
+      <button type="submit"
+        class="w-full btn-primary py-3 rounded-lg font-bold text-white shadow-lg">
+        Save Settings
+      </button>
+    </form>
+  </div>
+</div>
+
+<script>
+  document.getElementById('logo-input').addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(ev) {
+      const preview = document.getElementById('logo-preview');
+      preview.src = ev.target.result;
+      preview.classList.remove('hidden');
+    };
+    reader.readAsDataURL(file);
+  });
+</script>
+{% endblock %}

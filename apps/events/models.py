@@ -8,6 +8,7 @@ class Event(models.Model):
     # We will assume core is accessible.
     organizer = models.ForeignKey('core.Organization', on_delete=models.CASCADE, related_name='events')
     title = models.CharField(max_length=255)
+    description = models.TextField(blank=True, default='')
     start_datetime = models.DateTimeField()
     end_datetime = models.DateTimeField()
     location = models.CharField(max_length=255)
@@ -30,6 +31,7 @@ class TicketTier(models.Model):
 
 class Ticket(models.Model):
     STATUS_CHOICES = [
+        ('PENDING', 'Pending'),
         ('ACTIVE', 'Active'),
         ('CHECKED_IN', 'Checked In'),
         ('REVOKED', 'Revoked'),
@@ -46,6 +48,7 @@ class Ticket(models.Model):
     # But usually we store the underlying ID that was signed. 
     # Let's say unique_token IS the reliable ID we look up.
     
+    attendee_phone = models.CharField(max_length=20, blank=True)
     qr_code_image = models.ImageField(upload_to='qrcodes/', blank=True, null=True)
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='ACTIVE')
     created_at = models.DateTimeField(auto_now_add=True)

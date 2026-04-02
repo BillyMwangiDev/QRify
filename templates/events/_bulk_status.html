@@ -1,0 +1,23 @@
+{% if status == 'SUCCESS' %}
+<div class="p-4 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-sm">
+  &#10003; Bulk upload complete: {{ info }}
+</div>
+{% elif status == 'FAILURE' %}
+<div class="p-4 rounded-lg bg-red-500/10 border border-red-500/30 text-red-400 text-sm">
+  &#10007; Bulk upload failed. Check server logs for details.
+</div>
+{% else %}
+<!-- Still running — poll again -->
+<div id="bulk-status-{{ event.id }}"
+  hx-get="{% url 'events:bulk_status' event.id %}"
+  hx-trigger="every 2s"
+  hx-target="#bulk-status-{{ event.id }}"
+  hx-swap="outerHTML"
+  class="p-4 rounded-lg bg-amber-500/10 border border-amber-500/30 text-amber-400 text-sm flex items-center gap-2">
+  <svg class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
+    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
+  </svg>
+  Processing bulk upload…
+</div>
+{% endif %}
